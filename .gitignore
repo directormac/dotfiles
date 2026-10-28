@@ -22,3 +22,6 @@ devenv.local.yaml
 .treefmt.toml
 
 .secrets/master.age
+
+# Settings lockfiles
+*.settings.lock

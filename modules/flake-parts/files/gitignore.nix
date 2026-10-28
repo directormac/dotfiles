@@ -39,6 +39,9 @@
           .treefmt.toml
 
           .secrets/master.age
+
+          # Settings lockfiles
+          *.settings.lock
         '';
 
     perSystem = {
