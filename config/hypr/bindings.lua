@@ -87,10 +87,15 @@ closeWindowBind:set_enabled(false)
 
 -- hl.bind(modkey .. ' + ALT + Q', closeWindowBind:set_enabled(true))
 hl.bind(modkey .. ' + SHIFT + Q', hl.dsp.window.close())
-hl.bind(modkey .. ' + C', hl.dsp.window.center())
-hl.bind(modkey .. ' + P', hl.dsp.window.pseudo())
-
-hl.bind(modkey .. '+ SHIFT + Space', hl.dsp.window.float())
+hl.bind(modkey .. ' + C', hl.dsp.window.center(), { desc = 'Center window' })
+hl.bind(modkey .. ' + P', hl.dsp.window.pseudo(), { desc = 'Pseudo mode' })
+hl.bind(modkey .. ' + ALT + P', hl.dsp.window.pin(), { desc = 'Pin floating window across workspaces' })
+hl.bind(modkey .. ' + ALT + R', Utils.window.cycle_resolution(), { desc = 'Cycle resolution presets' })
+hl.bind(
+  modkey .. ' + SHIFT + Space',
+  Utils.window.toggle_float(),
+  { desc = 'Toggle window float/tile (center when floated)' }
+)
 
 hl.bind(
   modkey .. '+ CTRL+ Space',
@@ -147,16 +152,22 @@ hl.bind(
 hl.bind(modkey .. ' + SHIFT + equal', Utils.window.resize({ x = 0, y = '5%', relative = true }), { repeating = true })
 hl.bind(modkey .. ' + SHIFT + minus', Utils.window.resize({ x = 0, y = '-5%', relative = true }), { repeating = true })
 
-local hjkl_binds = {
+local move_focus_binds = {
   { key = 'H', direction = 'left' },
   { key = 'J', direction = 'down' },
   { key = 'K', direction = 'up' },
   { key = 'L', direction = 'right' },
+  { key = 'left', direction = 'left' },
+  { key = 'down', direction = 'down' },
+  { key = 'up', direction = 'up' },
+  { key = 'right', direction = 'right' },
 }
 
-for _, bind in ipairs(hjkl_binds) do
+for _, bind in ipairs(move_focus_binds) do
   hl.bind(modkey .. ' + ' .. bind.key, hl.dsp.focus({ direction = bind.direction }))
-  hl.bind(modkey .. ' + SHIFT + ' .. bind.key, hl.dsp.window.move({ direction = bind.direction }))
+  hl.bind(modkey .. ' + SHIFT + ' .. bind.key, Utils.window.move(bind.direction), {
+    desc = 'Move window ' .. bind.direction .. ' (center when floated)',
+  })
   hl.bind(
     modkey .. ' + CTRL + ' .. bind.key,
     Utils.layout.match({
@@ -268,6 +279,17 @@ hl.bind(modkey .. ' + F1', function()
 end, { desc = 'Enter gamemode (disable Hyprland bindings)', dont_inhibit = true })
 
 hl.define_submap('gamemode', function()
+  -- Hold Super key to escape gamemode
+  for _, super_key in ipairs({ 'Super_L', 'Super_R' }) do
+    hl.bind(super_key, function()
+      if cfg.gamemode then
+        cfg.gamemode.set(false, true)
+      else
+        hl.dispatch(hl.dsp.submap('reset'))
+      end
+    end, { desc = 'Exit gamemode (hold Super)', long_press = true, dont_inhibit = true })
+  end
+
   -- Escape hatch and essential window/workspace controls; everything else passes to the game
   hl.bind(modkey .. ' + F1', function()
     if cfg.gamemode then
@@ -290,6 +312,42 @@ hl.define_submap('gamemode', function()
   )
 
   hl.bind(modkey .. ' + SHIFT + Q', hl.dsp.window.close(), { dont_inhibit = true })
+
+  -- Borderless & floating game adjustments while inside gamemode
+  hl.bind(
+    modkey .. ' + SHIFT + Space',
+    Utils.window.toggle_float(),
+    { desc = 'Toggle float/tile (center when floated)', dont_inhibit = true }
+  )
+  hl.bind(modkey .. ' + C', hl.dsp.window.center(), { desc = 'Center window', dont_inhibit = true })
+  hl.bind(
+    modkey .. ' + ALT + R',
+    Utils.window.cycle_resolution(),
+    { desc = 'Cycle resolution presets', dont_inhibit = true }
+  )
+  hl.bind(modkey .. ' + ALT + P', hl.dsp.window.pin(), { desc = 'Pin floating companion window', dont_inhibit = true })
+  hl.bind(modkey .. ' + mouse:272', hl.dsp.window.drag(), { mouse = true, dont_inhibit = true })
+  hl.bind(modkey .. ' + mouse:273', hl.dsp.window.resize(), { mouse = true, dont_inhibit = true })
+
+  -- Window movement in gamemode (tiling left/right, center when floated)
+  local gamemode_move_binds = {
+    { key = 'H', direction = 'left' },
+    { key = 'L', direction = 'right' },
+    { key = 'J', direction = 'down' },
+    { key = 'K', direction = 'up' },
+    { key = 'left', direction = 'left' },
+    { key = 'right', direction = 'right' },
+    { key = 'down', direction = 'down' },
+    { key = 'up', direction = 'up' },
+  }
+  for _, bind in ipairs(gamemode_move_binds) do
+    hl.bind(modkey .. ' + ' .. bind.key, hl.dsp.focus({ direction = bind.direction }), { dont_inhibit = true })
+    hl.bind(
+      modkey .. ' + SHIFT + ' .. bind.key,
+      Utils.window.move(bind.direction),
+      { desc = 'Move window ' .. bind.direction .. ' (center when floated)', dont_inhibit = true }
+    )
+  end
 
   -- Switch workspaces with modkey + [0-9]
   -- Move active window to a workspace with modkey + SHIFT + [0-9]

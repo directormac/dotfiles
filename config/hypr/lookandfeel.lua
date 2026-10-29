@@ -37,9 +37,19 @@ hl.config({
     --   inactive_border = 'rgba(595959aa)',
     -- },
 
-    -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
-    resize_on_border = false,
+    -- Enable resizing windows by hovering and dragging on borders and gaps
+    resize_on_border = true,
+    extend_border_grab_area = 15,
+    hover_icon_on_border = true,
 
+    -- Snap floating windows to monitor edges and neighboring windows
+    snap = {
+      enabled = true,
+      window_gap = 10,
+      monitor_gap = 10,
+      respect_gaps = true,
+      border_overlap = false,
+    },
     -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
     allow_tearing = true,
 

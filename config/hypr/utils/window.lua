@@ -52,5 +52,90 @@ function M.resize(opts)
     }))
   end
 end
+---Toggle floating state of active window, automatically centering it when floated.
+---@return function dispatcher
+function M.toggle_float()
+  return function()
+    local win = hl.get_active_window()
+    if not win then return end
+
+    if win.floating then
+      hl.dispatch(hl.dsp.window.float({ action = 'unset', window = win }))
+    else
+      hl.dispatch(hl.dsp.window.float({ action = 'set', window = win }))
+      hl.dispatch(hl.dsp.window.center({ window = win }))
+    end
+  end
+end
+
+---Smart window move:
+---  - When floating: centers the window on the monitor
+---  - When tiled (dwindle): moves window in the given direction (left/right/up/down)
+---  - When tiled (scrolling): moves column left/right ('swapcol l/r') or moves window
+---@param direction 'left'|'right'|'up'|'down'
+---@return function dispatcher
+function M.move(direction)
+  return function()
+    local win = hl.get_active_window()
+    if not win then return end
+
+    if win.floating then
+      hl.dispatch(hl.dsp.window.center({ window = win }))
+      return
+    end
+
+    local ws = hl.get_active_workspace()
+    local layout = (ws and ws.tiled_layout) or hl.get_config('general.layout')
+
+    if layout == 'scrolling' and (direction == 'left' or direction == 'right') then
+      local dir = (direction == 'left') and 'l' or 'r'
+      hl.dispatch(hl.dsp.layout('swapcol ' .. dir))
+    else
+      hl.dispatch(hl.dsp.window.move({ direction = direction, window = win }))
+    end
+  end
+end
+
+local RESOLUTION_PRESETS = {
+  { w = 1280, h = 720, label = '1280x720 (720p 16:9)' },
+  { w = 1600, h = 900, label = '1600x900 (900p 16:9)' },
+  { w = 1920, h = 1080, label = '1920x1080 (1080p 16:9)' },
+  { w = 2560, h = 1440, label = '2560x1440 (1440p QHD)' },
+}
+
+---Cycle active window through common gaming/desktop resolutions and center it.
+---If the window is tiled, automatically floats it first.
+---@param presets? { w: number, h: number, label: string }[]
+---@return function dispatcher
+function M.cycle_resolution(presets)
+  presets = presets or RESOLUTION_PRESETS
+  return function()
+    local win = hl.get_active_window()
+    if not win then return end
+
+    if not win.floating then hl.dispatch(hl.dsp.window.float({ action = 'set', window = win })) end
+
+    local cur_w = (win.size and win.size.x) or 0
+    local cur_h = (win.size and win.size.y) or 0
+
+    local next_idx = 1
+    for i, p in ipairs(presets) do
+      if math.abs(cur_w - p.w) <= 16 and math.abs(cur_h - p.h) <= 16 then
+        next_idx = (i % #presets) + 1
+        break
+      end
+    end
+
+    local target = presets[next_idx]
+    hl.dispatch(hl.dsp.window.resize({
+      x = target.w,
+      y = target.h,
+      relative = false,
+      window = win,
+    }))
+    hl.dispatch(hl.dsp.window.center({ window = win }))
+    hl.exec_cmd(string.format("hyprctl notify 1 1500 'rgb(cba6f7)' 'Resolution: %s'", target.label))
+  end
+end
 
 return M
