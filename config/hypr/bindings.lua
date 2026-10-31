@@ -187,9 +187,6 @@ for _, bind in ipairs(move_focus_binds) do
   )
 end
 
-hl.bind(modkey .. ' + SHIFT + equal', Utils.window.resize({ x = 0, y = '5%', relative = true }), { repeating = true })
-hl.bind(modkey .. ' + SHIFT + minus', Utils.window.resize({ x = 0, y = '-5%', relative = true }), { repeating = true })
-
 ---- Group Management
 
 -- hl.bind(modkey .. ' + W', hl.dsp.group.toggle())
@@ -489,10 +486,6 @@ hl.bind(modkey .. '+ XF86AudioNext', hl.dsp.exec_cmd('playerctl position +5'))
 
 -- === Display Profiles ===
 -- hl.bind('SUPER + P', hl.dsp.exec_cmd('dms ipc outputs cycleProfile'))
-
-hl.bind('SUPER + P', hl.dsp.window.pseudo(), {
-  desc = 'Pseudo mode',
-})
 
 -- === Security ===
 hl.bind('SUPER + ALT + L', hl.dsp.exec_cmd('dms ipc call lock lock'), { desc = 'DMS Lock Screen' })

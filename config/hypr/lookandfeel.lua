@@ -62,7 +62,6 @@ hl.config({
     smart_split = false,
     smart_resizing = true,
     permanent_direction_override = false,
-    special_scale_factor = 1,
     split_width_multiplier = 1.0,
     use_active_for_splits = true,
     default_split_ratio = 1.0,
@@ -113,7 +112,7 @@ hl.curve('almostLinear', { type = 'bezier', points = { { 0.5, 0.5 }, { 0.75, 1 }
 hl.curve('quick', { type = 'bezier', points = { { 0.15, 0 }, { 0.1, 1 } } })
 
 -- Default springs
-hl.curve('easy', { type = 'spring', mass = 1, stiffness = 238.1191, dampening = 24.21279333 })
+hl.curve('easy', { type = 'spring', mass = 1, stiffness = 238.1191, damping = 24.21279333, dampening = 24.21279333 })
 
 hl.animation({ leaf = 'global', enabled = true, speed = 10, bezier = 'default' })
 hl.animation({ leaf = 'border', enabled = true, speed = 5.39, bezier = 'easeOutQuint' })
@@ -134,19 +133,26 @@ hl.animation({ leaf = 'workspacesOut', enabled = true, speed = 1.94, bezier = 'a
 hl.animation({ leaf = 'zoomFactor', enabled = true, speed = 7, bezier = 'quick' })
 
 -- Global event hook for window urgency modifications
+hl.window_rule({
+  name = 'urgent-window-border',
+  match = { tag = 'urgent' },
+  border_color = { colors = { 'rgba(f38ba8ee)', 'rgba(f2cdcdee)' }, angle = 45 },
+})
+
 hl.on('window.urgent', function(win)
-  if win and win.address then
-    -- When a window requests attention, color its border Catppuccin Red
-    hl.exec_cmd(
-      string.format("hyprctl windowrule 'bordercolor rgba(f38ba8ee) rgba(f2cdcdee) 45deg, address:%s'", win.address)
-    )
+  if win then
+    -- When a window requests attention, tag it so urgent-window-border colors its border Catppuccin Red
+    hl.dispatch(hl.dsp.window.tag({ tag = '+urgent', window = win }))
   end
 end)
 
 hl.on('window.active', function(win)
-  if win and win.address then
-    -- Once you switch to the window, strip the rule to return it to your normal theme
-    hl.exec_cmd(string.format("hyprctl windowrule 'unset, address:%s'", win.address))
+  if not win or not win.tags then return end
+  for _, tag in ipairs(win.tags) do
+    if tag == 'urgent' then
+      hl.dispatch(hl.dsp.window.tag({ tag = '-urgent', window = win }))
+      break
+    end
   end
 end)
 

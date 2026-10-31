@@ -6,9 +6,17 @@ hl.monitor({ output = '', mode = 'preferred', position = 'auto', scale = 'auto' 
 
 local workspaces = {
   { id = '1', default_name = '一', is_default = true, persistent = true },
-  { id = '2', default_name = '二', on_created_empty = '[maximize] ghostty' },
+  {
+    id = '2',
+    default_name = '二',
+    on_created_empty = function(ws) hl.exec_cmd('ghostty', { workspace = ws.addressable_name, maximize = true }) end,
+  },
   { id = '3', default_name = '三', layout = 'scrolling' },
-  { id = '4', default_name = '四', on_created_empty = 'dms ipc call spotlight toggle' },
+  {
+    id = '4',
+    default_name = '四',
+    on_created_empty = function() hl.exec_cmd('dms ipc call spotlight toggle') end,
+  },
   { id = '5', default_name = '五' },
   { id = '6', default_name = '六', is_default = true, persistent = true },
   { id = '7', default_name = '七' },
@@ -16,6 +24,18 @@ local workspaces = {
   { id = '9', default_name = '九' },
   { id = '10', default_name = '十' },
 }
+
+local created_empty_handlers = {}
+for _, ws in ipairs(workspaces) do
+  if ws.on_created_empty then created_empty_handlers[ws.id] = ws.on_created_empty end
+end
+
+hl.on('workspace.created', function(ws)
+  if not ws or not ws.is_empty then return end
+  local key = ws.id and tostring(ws.id) or ws.addressable_name
+  local handler = created_empty_handlers[key]
+  if handler then handler(ws) end
+end)
 
 if cfg.hostname == 'super' then
   -- "urgent": "",
@@ -47,7 +67,6 @@ if cfg.hostname == 'super' then
     hl.workspace_rule({
       workspace = ws.id,
       default_name = ws.default_name,
-      on_created_empty = ws.on_created_empty or '',
       monitor = monitor_target,
       persistent = ws.persistent or false,
       default = ws.is_default or false,
@@ -59,7 +78,6 @@ else
     hl.workspace_rule({
       workspace = ws.id,
       default_name = ws.default_name,
-      on_created_empty = ws.on_created_empty or '',
       persistent = ws.persistent or false,
       default = (i == 1),
       layout = ws.layout or 'dwindle',

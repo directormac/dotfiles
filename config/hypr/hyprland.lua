@@ -36,22 +36,22 @@ local function file_exists(path)
   return false
 end
 
-local dgpu_card = '/dev/dri/by-path/pci-0000:03:00.0-card'
-local igpu_card = '/dev/dri/by-path/pci-0000:00:02.0-card'
+-- local dgpu_card = '/dev/dri/by-path/pci-0000:03:00.0-card'
+-- local igpu_card = '/dev/dri/by-path/pci-0000:00:02.0-card'
 
-if cfg.hostname == 'super' and file_exists(dgpu_card) then
-  -- Dedicated Sapphire RX 7800 XT is primary (directly drives DP-2/DP-3 for direct scanout & zero PCIe copy latency)
-  -- Intel UHD 770 iGPU is secondary for auxiliary display outputs if connected
-  if file_exists(igpu_card) then
-    hl.env('AQ_DRM_DEVICES', dgpu_card .. ':' .. igpu_card)
-  else
-    hl.env('AQ_DRM_DEVICES', dgpu_card)
-  end
-elseif file_exists('/dev/dri/card2') and file_exists('/dev/dri/card1') then
-  hl.env('AQ_DRM_DEVICES', '/dev/dri/card2:/dev/dri/card1')
-elseif not file_exists('/dev/dri/card2') then
-  hl.env('WLR_NO_HARDWARE_CURSORS', '1')
-end
+-- if cfg.hostname == 'super' and file_exists(dgpu_card) then
+--   -- Dedicated Sapphire RX 7800 XT is primary (directly drives DP-2/DP-3 for direct scanout & zero PCIe copy latency)
+--   -- Intel UHD 770 iGPU is secondary for auxiliary display outputs if connected
+--   if file_exists(igpu_card) then
+--     hl.env('AQ_DRM_DEVICES', dgpu_card .. ':' .. igpu_card)
+--   else
+--     hl.env('AQ_DRM_DEVICES', dgpu_card)
+--   end
+-- elseif file_exists('/dev/dri/card2') and file_exists('/dev/dri/card1') then
+--   hl.env('AQ_DRM_DEVICES', '/dev/dri/card2:/dev/dri/card1')
+-- elseif not file_exists('/dev/dri/card2') then
+--   hl.env('WLR_NO_HARDWARE_CURSORS', '1')
+-- end
 
 -- Set programs that you use
 local apps = cfg.applications
