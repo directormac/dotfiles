@@ -18,27 +18,27 @@ let
   };
   platforms = {
     "linux-arm64" = {
-      sha256 = "ec3b5fe089e0c0ea62dd542a42259c81dbd4aba05d32fde8f0a2d442df203f35";
+      sha256 = "7a55685acca2dff39be6fd75ad80386c755081df431dec4763d31cb766e0c656";
       url = "https://github.com/AltanS/collie/releases/download/v${version}/collie-${version}-linux-arm64.tar.gz";
     };
 
     "linux-x64" = {
-      sha256 = "sha256-ZU6T3ZHwh6rQAeUALpORopXhZijYWS02rErz06FM4PA=";
+      sha256 = "sha256-l918oL0lkf6eFgoKXZDHPev966Nxk4gIjyM5osErQWw=";
       url = "https://github.com/AltanS/collie/releases/download/v${version}/collie-${version}-linux-x64.tar.gz";
     };
 
     "macos-arm64" = {
-      sha256 = "c1b8f64e249fe97f27e6e7699aa2fc2b272435168c7ba26ea6e3a2b6c587a243";
+      sha256 = "698bcad2c08e944197fcca80c3612f35d5ba4302e5ba32214c9f71973d449cc6";
       url = "https://github.com/AltanS/collie/releases/download/v${version}/collie-${version}-macos-arm64.tar.gz";
     };
 
     "macos-x64" = {
-      sha256 = "e3c386eb13469b1f9c5a684fa01279efc7df68398db25c5aa7475700ac536820";
+      sha256 = "ec3c1b4477e4baa5dc0ca81c876e61bfa327688e1219094eda9432a1931e98ad";
       url = "https://github.com/AltanS/collie/releases/download/v${version}/collie-${version}-macos-x64.tar.gz";
     };
   };
   system = stdenv.hostPlatform.system;
-  version = "1.24.0";
+  version = "1.25.2";
 in
 stdenv.mkDerivation {
   inherit version;

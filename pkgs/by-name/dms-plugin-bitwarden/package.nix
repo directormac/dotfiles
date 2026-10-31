@@ -13,10 +13,10 @@ let
     sourceRoot = "${src.name}/agent";
   };
   src = fetchFromGitHub {
-    hash = "sha256-KuUkDDoTDwMyJixhRN39svFvwuFkZ88nKQXMiP7h1YU=";
+    hash = "sha256-mP4sCbgDZX0vU30zb5Kb6L6VVvqhRERvEof+s6pciVY=";
     owner = "coldi1337";
     repo = "dms-bitwarden-cli";
-    rev = "8b74d727e7c0d3ecf6535278bbff058a8b332cc3";
+    rev = version;
   };
   unlockKeyHelper = rustPlatform.buildRustPackage {
     inherit version src;
@@ -32,7 +32,7 @@ let
     pname = "qs-bitwarden-vault";
     sourceRoot = "${src.name}/vault";
   };
-  version = "dms/1.11.6-dms.4";
+  version = "dms/1.11.6-dms.5";
 in
 stdenvNoCC.mkDerivation {
   inherit version src;

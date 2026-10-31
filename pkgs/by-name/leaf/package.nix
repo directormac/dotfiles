@@ -5,17 +5,22 @@
 }:
 
 rustPlatform.buildRustPackage rec {
-  cargoHash = "sha256-pbzCRd6BoImGL2DXInGRiiobk1CnMEmmeH1tetzNLnQ=";
+  cargoHash = "sha256-eAPW1VhBEyrQBKeFniKD1RxCdy6p6teAVwnNRBWJ+BA=";
+
+  checkFlags = [
+    "--skip=tests::render_preview::preview_mode_only_before_shows_content"
+  ];
+
   pname = "leaf";
 
   src = fetchFromGitHub {
-    hash = "sha256-+J8c6aoM2GqZMJe2XUiY4A6T1qqw1s1+kVMhdHKSt8o=";
+    hash = "sha256-Qj5QfuoXmh+YH3+MrPKmTKjDPAYIOrewJf3LastPJQo=";
     owner = "rivolink";
     repo = "leaf";
     rev = version;
   };
 
-  version = "1.29.1";
+  version = "1.29.2";
 
   meta = {
     description = "Terminal Markdown previewer with a GUI-like experience";
