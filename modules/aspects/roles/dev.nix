@@ -63,11 +63,7 @@
       dev.tools.devbox
       dev.tools.treefmt
 
-      # Developer Networking & Security
-      dev.networking.winbox
-      dev.networking.wireguard
-      dev.networking.mtr
-      dev.networking.doggo
+      # Developer Security
       dev.security.bitwarden
       dev.security.gpg
       dev.security.ssh

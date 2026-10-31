@@ -65,6 +65,13 @@
       applications.productivity.obsidian
       applications.productivity.obs-studio
       applications.productivity.disks
+      applications.productivity.winbox
+      applications.productivity.wireguard
+      applications.productivity.mtr
+      applications.productivity.doggo
+      applications.productivity.wireshark
+      applications.productivity.rustnet
+      applications.productivity.gns3
 
       # Virtualization
       virtualization.libvirt

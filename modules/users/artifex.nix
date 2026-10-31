@@ -90,6 +90,8 @@
           "kvm"
           "libvirtd"
           "render"
+          "wireshark"
+          "ubridge"
         ];
 
         linger = true;

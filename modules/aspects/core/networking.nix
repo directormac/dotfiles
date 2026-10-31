@@ -120,7 +120,7 @@ in
           #        };
           #
           # 4. MIKROTIK ROUTEROS INTEGRATION:
-          #    - WinBox GUI: Configured in `modules/aspects/applications/dev/networking/winbox.nix`.
+          #    - WinBox GUI: Configured in `modules/aspects/applications/productivity/winbox.nix`.
           #    - MNDP (MikroTik Neighbor Discovery) & MAC-WinBox: Uses UDP port 5678
           #      and TCP 8291. Automatically opened by `programs.winbox.openFirewall = true`.
           #    - 802.1Q VLAN Sub-interfaces (Trunking to MikroTik bridge):

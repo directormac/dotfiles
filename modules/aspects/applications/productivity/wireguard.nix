@@ -1,6 +1,6 @@
 # WireGuard Tools Aspect
 {
-  den.aspects.applications.dev.networking.wireguard = {
+  den.aspects.applications.productivity.wireguard = {
     nixos =
       { pkgs, ... }:
       {

@@ -124,14 +124,13 @@ modules/
 │   │   │   ├── git/         # git, github, lazygit
 │   │   │   ├── lang/        # go, rust, node, elixir, lua, nix, cc, grammars
 │   │   │   ├── mux/         # tmux, zellij, sesh, workmux, herdr
-│   │   │   ├── networking/  # winbox, wireguard, mtr, doggo
 │   │   │   ├── security/    # bitwarden, gpg, ssh, sops
 │   │   │   ├── shell/       # direnv, mise, television, starship, zoxide, fzf, bat, btop, vivid, fastfetch
 │   │   │   └── tree-sitter/ # grammars
 │   │   ├── gaming/          # steam, mangohud, gamescope, gamemode, lutris, heroic, bottles, nix-ld
 │   │   ├── media/           # mpv, vlc, rmpd, cava, yt-dlp, imv, feh, mpvpaper
 │   │   ├── messaging/       # vesktop
-│   │   ├── productivity/    # tuxedo, evince, foliate, galculator, localsend, anydesk, scrcpy
+│   │   ├── productivity/    # tuxedo, evince, foliate, galculator, localsend, anydesk, scrcpy, winbox, wireguard, mtr, doggo, wireshark, rustnet, gns3
 │   │   ├── shell/           # zsh (with histdb), carapace, yazi, superfile, cli-utils
 │   │   ├── terminals/       # ghostty, kitty, foot
 │   │   └── wayland/         # wl-kbptr, fuzzel, cliphist, quickshell, fcitx5
