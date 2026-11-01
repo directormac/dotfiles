@@ -1,5 +1,6 @@
 # Herdr Multiplexer Aspect: LLM Agents management service and out-of-store config symlink
 {
+  den,
   inputs,
   ...
 }:
@@ -9,6 +10,7 @@
       {
         config,
         pkgs,
+        host ? { },
         ...
       }:
       let
@@ -65,6 +67,8 @@
         herdrPkg =
           inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
             or (pkgs.writeShellScriptBin "herdr" "echo herdr");
+        isWorkstation = (host ? hasAspect) && host.hasAspect den.aspects.roles.workstation;
+        systemdTarget = if isWorkstation then "graphical-session.target" else "default.target";
       in
       {
         home.file.".config/herdr-sesh/config.toml".source = config.lib.dots.link "herdr-sesh/config.toml";
@@ -112,7 +116,7 @@
         '';
 
         systemd.user.services.herdr-server = {
-          Install.WantedBy = [ "graphical-session.target" ];
+          Install.WantedBy = [ systemdTarget ];
 
           Service = {
             ExecStart = "${herdrPkg}/bin/herdr server";
@@ -122,7 +126,7 @@
           };
 
           Unit = {
-            After = [ "graphical-session.target" ];
+            After = [ systemdTarget ];
             Description = "Herdr Server";
             Documentation = "herdr --help";
           };

@@ -30,17 +30,17 @@
           ```text
           modules/
           ├── aspects/
-          │   ├── applications/        # Leaf aspects for CLI, TUI, and GUI apps (browsers, dev, gaming, media, messaging, productivity, shell, terminals, wayland)
+          │   ├── applications/        # Leaf aspects for CLI, TUI, and GUI apps (browsers, dev, gaming, media, messaging, network, productivity, shell, terminals, wayland)
           │   ├── core/                # System foundation leaves (boot, documentation, locale, mounts, networking, nh, nix, nixpkgs, security, users)
           │   ├── desktop/             # Compositors (hyprland, niri, mangowm, dms, noctalia) and desktop services (audio, fonts, greeter, gtk, kdeconnect, nautilus, stylix, thunar, udiskie, xdg, xserver)
           │   ├── disk/                # Disko declarative partitioning layouts (btrfs.nix; `settings.disk.btrfs.device` is REQUIRED per host, no default)
           │   ├── hardware/            # Hardware profiles and GPU/input/power leaves (bluetooth, graphics/*, input, laptop, power, steam-hardware)
-          │   ├── roles/               # Role aggregators (default, workstation, dev, gaming)
+          │   ├── roles/               # Role aggregators (default, hardware, workstation, agent, web, network, dev, gaming)
           │   ├── secrets/             # Secret management (agenix.nix)
           │   ├── services/            # System daemons (avahi, openssh, printing, samba, smartd, tailscale)
           │   └── virtualization/      # Containers & VMs (libvirt, podman, waydroid, vm-variant, looking-glass, windows-vm)
           ├── classes/                 # Custom Den class routes (devenv, files, formatter/treefmt, nix-unit `tests`)
-          ├── core/                    # Framework wiring (dotfiles, impermanence, capabilities, policies, quirks, settings, _settings-type)
+          ├── core/                    # Framework wiring (dotfiles, impermanence, policies, quirks, settings, _settings-type)
           ├── flake-parts/             # Flake-level plumbing and generated file definitions (files/{readme,agents,bootstrap,envrc,gitignore}.nix)
           ├── hosts/                   # Host declarations (super.nix = NVMe target with disk.btrfs; sandbox.nix = VM testbed)
           └── users/                   # User declarations (artifex.nix)

@@ -21,6 +21,9 @@ let
         # fails evaluation. The test VM never installs to ZFS, so opt out.
         # Use mkForce because profiles/base.nix sets zfs via mkDefault true.
         boot.supportedFilesystems.zfs = lib.mkForce false;
+        # The installer CD profile sets root initialHashedPassword = "" (installation-device.nix),
+        # which collides with the user aspect's initialPassword fallback.
+        users.users.root.initialHashedPassword = lib.mkForce null;
       };
   };
 in

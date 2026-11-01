@@ -6,29 +6,25 @@
 {
   den.aspects.sandbox = {
     includes = with den.aspects; [
+      # Bare server base (core OS, SSH/Tailscale, tmux, herdr, neovim, btop, git, zsh)
       roles.default
+
+      # Selective workload roles (assign per host use-case)
+      roles.agent
+      roles.web
+      roles.network.cli
+
+      # Dynamic binary execution & QEMU testbed support
       applications.gaming.nix-ld
-      virtualization.vm-variant.gui
+      virtualization.vm-variant.tui
       (den.batteries.vm-autologin "artifex")
     ];
 
-    nixos =
-      { lib, ... }:
-      {
-        # virtualization.vm-bootable imports the installer CD profile, which sets
-        # root initialHashedPassword = "" (installation-device.nix). That collides
-        # with the artifex aspect's initialPassword fallback and triggers NixOS'
-        # multiple-password-options warning; the testbed has no use for the
-        # installer's empty root hash.
-        users.users.root.initialHashedPassword = lib.mkForce null;
-      };
-
-    description = "NixOS Sandbox Testbed";
+    description = "NixOS Sandbox Server & VM Testbed";
   };
 
   den.hosts.x86_64-linux.sandbox = {
-    description = "NixOS Sandbox Testbed";
-    isWorkstation = false;
+    description = "NixOS Sandbox Server & VM Testbed";
     users.artifex = { };
   };
 }

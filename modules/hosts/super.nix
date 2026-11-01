@@ -7,6 +7,7 @@
   den.aspects.super = {
     includes = with den.aspects; [
       roles.default
+      roles.hardware
       roles.workstation
       roles.dev
       roles.gaming
@@ -54,7 +55,6 @@
     settings.desktop.hyprland.cardDevice = "/dev/dri/card2:/dev/dri/card1";
     settings.disk.btrfs.device = "/dev/disk/by-id/nvme-Samsung_SSD_980_PRO_1TB_S5GXNX0W399283A";
     description = "Super Workstation";
-    isWorkstation = true;
     users.artifex = { };
   };
 }

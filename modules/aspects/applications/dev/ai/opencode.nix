@@ -1,14 +1,21 @@
 # OpenCode AI Coding Agent Aspect
 {
   lib,
+  den,
   inputs,
   ...
 }:
 {
   den.aspects.applications.dev.ai.opencode = {
     homeManager =
-      { config, pkgs, ... }:
+      {
+        config,
+        pkgs,
+        host ? { },
+        ...
+      }:
       let
+        hasStylix = (host ? hasAspect) && host.hasAspect den.aspects.desktop.stylix;
         llmPkgs = pkgs.llm-agents or (inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system} or { });
       in
       {
@@ -32,6 +39,8 @@
           web.enable = true;
         };
 
+      }
+      // lib.optionalAttrs hasStylix {
         stylix.targets.opencode.enable = true;
       };
 

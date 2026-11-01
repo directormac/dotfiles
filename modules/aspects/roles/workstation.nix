@@ -65,13 +65,9 @@
       applications.productivity.obsidian
       applications.productivity.obs-studio
       applications.productivity.disks
-      applications.productivity.winbox
-      applications.productivity.wireguard
-      applications.productivity.mtr
-      applications.productivity.doggo
-      applications.productivity.wireshark
-      applications.productivity.rustnet
-      applications.productivity.gns3
+      # GUI Developer & Network Engineering Suites
+      roles.dev.gui
+      roles.network.gui
 
       # Virtualization
       virtualization.libvirt

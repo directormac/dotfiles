@@ -8,6 +8,7 @@
 #   * `_neovim.nix`   - the tmux tree-sitter grammar for Neovim
 {
   lib,
+  den,
   inputs,
   ...
 }:
@@ -51,11 +52,13 @@
       {
         config,
         pkgs,
+        host ? { },
         ...
       }:
       let
         ctx = {
           inherit
+            isWorkstation
             inputs
             kanjiIndex
             lib
@@ -68,6 +71,7 @@
             windowNumber
             ;
         };
+        isWorkstation = (host ? hasAspect) && host.hasAspect den.aspects.roles.workstation;
         kanjiIndex = "#{?#{==:#I,1},一,#{==:#I,2},二,#{==:#I,3},三,#{==:#I,4},四,#{==:#I,5},五,#{==:#I,6},六,#{==:#I,7},七,#{==:#I,8},八,#{==:#I,9},九,#{==:#I,10},十,#I}";
         resurrectDir = "${config.home.homeDirectory}/.local/state/tmux/resurrect";
         resurrectPath = lib.makeBinPath [

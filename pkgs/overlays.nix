@@ -4,8 +4,6 @@
   # You can change versions, add patches, set compilation flags, anything really.
   # https://nixos.wiki/wiki/Overlays
   modifications = final: prev: {
-    collie = final.callPackage ./by-name/collie/package.nix { };
-
     # anydesk upstream binary crashes on launch with glibc 2.44 dl_main (SEGV_ACCERR)
     # when patchelf sets RPATH: patchelf expands .dynamic into a new LOAD segment
     # that overlaps with the read-only LOAD segment, leaving .dynamic mapped read-only.
@@ -14,6 +12,7 @@
     # succeeds quietly instead of failing on net-tools's domainname.
     anydesk = prev.anydesk.overrideAttrs (old: {
       buildInputs = old.buildInputs ++ [ final.pipewire ];
+
       postFixup = ''
         patchelf \
           --set-interpreter $(cat $NIX_CC/nix-support/dynamic-linker) \
@@ -40,6 +39,8 @@
           --set GTK_THEME Adwaita
       '';
     });
+
+    collie = final.callPackage ./by-name/collie/package.nix { };
 
     # khal in nixpkgs declares `sphinxBuilders = [ "html" "man" ];`.
     # In nixpkgs with structuredAttrs enabled, bash arrays in .attrs.sh

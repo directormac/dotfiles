@@ -1,4 +1,5 @@
 # FZF Fuzzy Finder Aspect
+{ den, ... }:
 {
   den.aspects.applications.dev.shell.fzf = {
     homeManager =
@@ -6,8 +7,24 @@
         config,
         lib,
         pkgs,
+        host ? { },
         ...
       }:
+      let
+        hasStylix = (host ? hasAspect) && host.hasAspect den.aspects.desktop.stylix;
+        palette =
+          if hasStylix && (config ? lib) && (config.lib ? stylix) then
+            config.lib.stylix.colors.withHashtag
+          else
+            {
+              base03 = "#45475a";
+              base05 = "#cdd6f4";
+              base06 = "#f5e0dc";
+              base07 = "#b4befe";
+              base08 = "#f38ba8";
+              base0E = "#cba6f7";
+            };
+      in
       {
         home.packages = [ pkgs.fzf ];
 
@@ -19,7 +36,7 @@
             options = [ ];
           };
 
-          colors = with config.lib.stylix.colors.withHashtag; {
+          colors = with palette; {
             bg = lib.mkForce "-1";
             "bg+" = lib.mkForce "-1";
             border = lib.mkDefault base03;
@@ -74,6 +91,8 @@
           tmux.enableShellIntegration = true;
         };
 
+      }
+      // lib.optionalAttrs hasStylix {
         stylix.targets.fzf.enable = lib.mkDefault true;
       };
   };

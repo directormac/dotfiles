@@ -1,6 +1,6 @@
 # RustNet Network Traffic Monitor TUI Aspect
 {
-  den.aspects.applications.productivity.rustnet = {
+  den.aspects.applications.network.rustnet = {
     nixos =
       { pkgs, ... }:
       {

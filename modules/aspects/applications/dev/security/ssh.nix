@@ -4,6 +4,14 @@
     homeManager = {
       programs.ssh = {
         enable = true;
+
+        settings."*" = {
+          identityFile = [
+            "~/.ssh/mac_mkra_dev"
+            "~/.ssh/id_ed25519"
+          ];
+        };
+
         enableDefaultConfig = false;
       };
     };

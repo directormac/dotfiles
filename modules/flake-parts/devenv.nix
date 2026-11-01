@@ -128,6 +128,11 @@
             exec = "treefmt \"$@\"";
           };
 
+          gen-all = {
+            description = "Run all file generators and cheatsheet updaters";
+            exec = "nix run .#gen-all \"$@\"";
+          };
+
           nix-tree = {
             description = "Interactively browse dependency graphs of Nix derivations";
             exec = "${lib.getExe pkgs.nix-tree} \"$@\"";
@@ -240,6 +245,11 @@
             exec = "${config.treefmt.build.wrapper}/bin/treefmt \"$@\"";
           };
 
+          update-cheatsheets = {
+            description = "Extract, validate, and update DMS cheatsheets";
+            exec = "nix run .#update-cheatsheets \"$@\"";
+          };
+
           update-flake = {
             description = "Update flake inputs authenticated via GitHub token (nix-flake-update)";
             exec = "nix run .#nix-flake-update -- \"$@\"";
@@ -273,16 +283,6 @@
           write-flake = {
             description = "Regenerate root flake.nix using flake-file";
             exec = "nix run .#write-flake \"$@\"";
-          };
-
-          update-cheatsheets = {
-            description = "Extract, validate, and update DMS cheatsheets";
-            exec = "nix run .#update-cheatsheets \"$@\"";
-          };
-
-          gen-all = {
-            description = "Run all file generators and cheatsheet updaters";
-            exec = "nix run .#gen-all \"$@\"";
           };
 
         };

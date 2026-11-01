@@ -1,5 +1,5 @@
 # Core Networking, Firewall & NetworkManager Aspect
-{ lib, ... }:
+{ lib, den, ... }:
 let
   hasWifiSecret = builtins.pathExists wifiSecretAgeFile;
   repoRoot = ../../..;
@@ -19,9 +19,11 @@ in
         hasWifiSecretConfig = (config ? age) && (config.age.secrets ? wifi-env);
       in
       {
-        environment.systemPackages = lib.optionals (host.isWorkstation or true) [
-          pkgs.networkmanagerapplet
-        ];
+        environment.systemPackages =
+          lib.optionals ((host ? hasAspect) && host.hasAspect den.aspects.roles.workstation)
+            [
+              pkgs.networkmanagerapplet
+            ];
 
         networking = {
           firewall = {
@@ -120,7 +122,7 @@ in
           #        };
           #
           # 4. MIKROTIK ROUTEROS INTEGRATION:
-          #    - WinBox GUI: Configured in `modules/aspects/applications/productivity/winbox.nix`.
+          #    - WinBox GUI: Configured in `modules/aspects/applications/network/winbox.nix`.
           #    - MNDP (MikroTik Neighbor Discovery) & MAC-WinBox: Uses UDP port 5678
           #      and TCP 8291. Automatically opened by `programs.winbox.openFirewall = true`.
           #    - 802.1Q VLAN Sub-interfaces (Trunking to MikroTik bridge):

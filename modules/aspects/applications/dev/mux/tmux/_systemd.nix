@@ -12,34 +12,42 @@
   resurrectRestoreScript,
   resurrectSaveScript,
   tmuxPkg,
+  isWorkstation ? false,
   ...
 }:
+let
+  systemdTarget = if isWorkstation then "graphical-session.target" else "default.target";
+in
 {
   systemd.user.services.tmux-server = {
-    Install.WantedBy = [ "graphical-session.target" ];
+    Install.WantedBy = [ systemdTarget ];
 
     Service = {
       Environment = [ "TMUX_TMPDIR=%t" ];
 
-      ExecStart = lib.mkDefault "${pkgs.writeShellScript "tmux-server" ''
-        if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
-          i=0
-          while [ $i -lt 20 ]; do
-            sock=$(ls -t "''${XDG_RUNTIME_DIR:-/tmp}"/wayland-* 2>/dev/null | head -1)
-            if [ -n "$sock" ]; then
-              export WAYLAND_DISPLAY="''${sock##*/}"
-              break
-            fi
-            i=$((i + 1))
-            sleep 0.5
-          done
-        fi
-        if [ -z "''${DISPLAY:-}" ]; then
-          sock=$(ls -t /tmp/.X11-unix/X* 2>/dev/null | head -1)
-          [ -n "$sock" ] && export DISPLAY=":''${sock##*X}"
-        fi
-        exec ${tmuxPkg}/bin/tmux start-server
-      ''}";
+      ExecStart = lib.mkDefault "${pkgs.writeShellScript "tmux-server" (
+        lib.optionalString isWorkstation ''
+          if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
+            i=0
+            while [ $i -lt 20 ]; do
+              sock=$(ls -t "''${XDG_RUNTIME_DIR:-/tmp}"/wayland-* 2>/dev/null | head -1)
+              if [ -n "$sock" ]; then
+                export WAYLAND_DISPLAY="''${sock##*/}"
+                break
+              fi
+              i=$((i + 1))
+              sleep 0.5
+            done
+          fi
+          if [ -z "''${DISPLAY:-}" ]; then
+            sock=$(ls -t /tmp/.X11-unix/X* 2>/dev/null | head -1)
+            [ -n "$sock" ] && export DISPLAY=":''${sock##*X}"
+          fi
+        ''
+        + ''
+          exec ${tmuxPkg}/bin/tmux start-server
+        ''
+      )}";
 
       # `tmux start-server` returns once the server forked, but the server
       # reads `tmux.conf` afterwards. `@continuum-restore` is the last option
@@ -66,7 +74,7 @@
     };
 
     Unit = {
-      After = [ "graphical-session.target" ];
+      After = [ systemdTarget ];
       Description = "tmux server (resurrect auto-restore)";
       Documentation = "man:tmux(1)";
       X-RestartIfChanged = false;

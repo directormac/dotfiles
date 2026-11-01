@@ -1,4 +1,5 @@
 # Superfile Terminal File Manager Leaf Aspect
+{ den, ... }:
 {
   den.aspects.applications.shell.superfile = {
     nixos =
@@ -10,13 +11,17 @@
       };
 
     homeManager =
-      { lib, host, ... }:
+      {
+        lib,
+        host ? { },
+        ...
+      }:
       {
         programs.superfile = {
           enable = true;
         };
 
-        xdg.desktopEntries = lib.mkIf (host.isWorkstation or true) {
+        xdg.desktopEntries = lib.mkIf ((host ? hasAspect) && host.hasAspect den.aspects.roles.workstation) {
           superfile = {
             actions = {
               "open-in-superfile" = {

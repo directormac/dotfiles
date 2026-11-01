@@ -8,8 +8,6 @@
       lang.markdown
       lang.data
       lang.kdl
-      lang.node
-      lang.elixir
     ];
 
     homeManager =

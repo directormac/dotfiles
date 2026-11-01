@@ -1,13 +1,16 @@
 # Zellij Terminal Multiplexer Aspect
+{ lib, den, ... }:
 {
   den.aspects.applications.dev.mux.zellij = {
     homeManager =
       {
         config,
         pkgs,
+        host ? { },
         ...
       }:
       let
+        hasStylix = (host ? hasAspect) && host.hasAspect den.aspects.desktop.stylix;
         zjstatusHintsWasm = pkgs.fetchurl {
           sha256 = "sha256-k2xV6QJcDtvUNCE4PvwVG9/ceOkk+Wa/6efGgr7IcZ0=";
           url = "https://github.com/b0o/zjstatus-hints/releases/latest/download/zjstatus-hints.wasm";
@@ -118,8 +121,10 @@
           ];
         };
 
-        stylix.targets.zellij.enable = true;
         xdg.configFile."zellij/plugins/zjstatus-hints.wasm".source = zjstatusHintsWasm;
+      }
+      // lib.optionalAttrs hasStylix {
+        stylix.targets.zellij.enable = true;
       };
 
     persistHome.directories = [

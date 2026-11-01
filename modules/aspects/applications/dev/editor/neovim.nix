@@ -88,17 +88,12 @@
 
   den.aspects.applications.dev.editor.neovim = {
     includes = with den.aspects.applications.dev; [
-      editor.lazyvim
-      editor.neovim-mdkite
-      editor.neovim-org
       lang.nix
       lang.lua
       lang.shell
       lang.markdown
       lang.data
       lang.kdl
-      lang.node
-      lang.elixir
     ];
 
     nixos =
@@ -117,6 +112,7 @@
 
     homeManager =
       {
+        host ? { },
         ...
       }:
       {
@@ -130,7 +126,7 @@
         imports = [ self.wrappers.neovim.install ];
         wrappers.neovim.enable = true;
 
-        xdg.desktopEntries = {
+        xdg.desktopEntries = lib.mkIf ((host ? hasAspect) && host.hasAspect den.aspects.roles.workstation) {
           neovim = {
             categories = [
               "Utility"

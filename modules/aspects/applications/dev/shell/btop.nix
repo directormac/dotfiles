@@ -1,8 +1,16 @@
 # Btop Resource Monitor Aspect
+{ lib, den, ... }:
 {
   den.aspects.applications.dev.shell.btop = {
     homeManager =
-      { pkgs, ... }:
+      {
+        pkgs,
+        host ? { },
+        ...
+      }:
+      let
+        hasStylix = (host ? hasAspect) && host.hasAspect den.aspects.desktop.stylix;
+      in
       {
         programs.btop = {
           enable = true;
@@ -22,6 +30,8 @@
           package = pkgs.btop.override { rocmSupport = true; };
         };
 
+      }
+      // lib.optionalAttrs hasStylix {
         stylix.targets.btop.enable = true;
       };
   };

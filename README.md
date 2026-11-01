@@ -130,14 +130,15 @@ modules/
 │   │   ├── gaming/          # steam, mangohud, gamescope, gamemode, lutris, heroic, bottles, nix-ld
 │   │   ├── media/           # mpv, vlc, rmpd, cava, yt-dlp, imv, feh, mpvpaper
 │   │   ├── messaging/       # vesktop
-│   │   ├── productivity/    # tuxedo, evince, foliate, galculator, localsend, anydesk, scrcpy, winbox, wireguard, mtr, doggo, wireshark, rustnet, gns3
+│   │   ├── network/         # wireguard, mtr, doggo, rustnet, diagnostics, wireshark (cli/gui), gns3 (server/gui), winbox
+│   │   ├── productivity/    # tuxedo, evince, foliate, galculator, localsend, anydesk, scrcpy, obsidian, obs-studio, disks, zennotes, torlink
 │   │   ├── shell/           # zsh (with histdb), carapace, yazi, superfile, cli-utils
 │   │   ├── terminals/       # ghostty, kitty, foot
 │   │   └── wayland/         # wl-kbptr, fuzzel, cliphist, quickshell, fcitx5
 │   ├── core/                # boot, documentation, locale, mounts, networking, nix, nixpkgs, security, users
 │   ├── desktop/             # audio, fonts, greeter, gtk, hyprland, kdeconnect, nautilus, niri, stylix, thunar, udiskie, xdg, xserver
 │   ├── hardware/            # bluetooth, graphics, input, laptop, power, steam-hardware
-│   ├── roles/               # default, workstation, dev, gaming
+│   ├── roles/               # default, hardware, workstation, agent, web, network, dev, gaming
 │   ├── secrets/             # agenix
 │   ├── services/            # avahi, openssh, printing, samba, smartd, tailscale
 │   └── virtualization/      # libvirt, podman, waydroid, vm-variant, looking-glass, windows-vm
@@ -227,8 +228,8 @@ Hosts and user topologies are declared in [`modules/hosts/`](modules/hosts):
 
 | Host | Architecture | User | Roles & Aspects |
 |------|--------------|------|-----------------|
-| **`super`** | `x86_64-linux` | `artifex` | `roles.default`, `roles.workstation`, `roles.dev`, `roles.gaming`, `disk.btrfs`, `impermanence`, `secrets.agenix` |
-| **`sandbox`** | `x86_64-linux` | `artifex` | `roles.default`, `applications.gaming.nix-ld` (Isolated testbed host for rapid VM testing) |
+| **`super`** | `x86_64-linux` | `artifex` | `roles.default`, `roles.hardware`, `roles.workstation`, `roles.dev`, `roles.gaming`, `disk.btrfs`, `impermanence`, `secrets.agenix` |
+| **`sandbox`** | `x86_64-linux` | `artifex` | `roles.default`, `roles.agent`, `roles.web`, `roles.network.cli`, `applications.gaming.nix-ld` (Server template & VM testbed) |
 
 ## Development Environment (`devenv` + `direnv`)
 

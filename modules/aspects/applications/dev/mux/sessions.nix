@@ -3,17 +3,18 @@
 # One place defines how a launcher attaches to the *most recent* session for
 # tmux, zellij, herdr, and tuios. The same helper backs the television channels
 # so the picker and the launcher never disagree about session semantics.
+{ lib, den, ... }:
 {
   den.aspects.applications.dev.mux.sessions = {
     homeManager =
       {
         pkgs,
+        host ? { },
         ...
       }:
       let
         awk = "${pkgs.gawk}/bin/awk";
         jq = "${pkgs.jq}/bin/jq";
-        notifySend = "${pkgs.libnotify}/bin/notify-send";
         mux-session-attach = pkgs.writeShellScriptBin "mux-session-attach" ''
           set -u
 
@@ -299,7 +300,7 @@
           tv-sessions-source
         ];
 
-        xdg.desktopEntries = {
+        xdg.desktopEntries = lib.mkIf ((host ? hasAspect) && host.hasAspect den.aspects.roles.workstation) {
           herdr-recent = {
             settings = {
               StartupNotify = "false";

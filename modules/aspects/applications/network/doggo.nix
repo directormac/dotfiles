@@ -1,6 +1,6 @@
 # Doggo DNS Client Aspect
 {
-  den.aspects.applications.productivity.doggo = {
+  den.aspects.applications.network.doggo = {
     nixos =
       { pkgs, ... }:
       {

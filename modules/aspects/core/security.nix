@@ -1,4 +1,5 @@
 # Core Security, PAM, Polkit, GNOME Keyring & Sudo-rs Aspect
+{ den, ... }:
 {
   den.aspects.core.security = {
     nixos =
@@ -9,7 +10,7 @@
         ...
       }:
       let
-        isWorkstation = host.isWorkstation or true;
+        isWorkstation = (host ? hasAspect) && host.hasAspect den.aspects.roles.workstation;
       in
       {
         environment.systemPackages = lib.optionals isWorkstation (

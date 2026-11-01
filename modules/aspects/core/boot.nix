@@ -1,4 +1,5 @@
 # Core Boot & Kernel Aspect
+{ den, ... }:
 {
   den.aspects.core.boot = {
     nixos =
@@ -39,7 +40,9 @@
             timeout = lib.mkDefault 3;
           };
 
-          plymouth.enable = lib.mkDefault (host.isWorkstation or true);
+          plymouth.enable = lib.mkDefault (
+            (host ? hasAspect) && host.hasAspect den.aspects.roles.workstation
+          );
         };
       };
   };

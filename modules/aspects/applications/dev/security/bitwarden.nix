@@ -1,36 +1,56 @@
 # Bitwarden & RBW Password Manager Aspect
+{ den, ... }:
 {
   den.aspects.applications.dev.security.bitwarden = {
-    homeManager =
-      {
-        pkgs,
-        user,
-        ...
-      }:
-      {
-        home.packages = with pkgs; [
-          bitwarden-desktop
-          bitwarden-cli
-          bws
-          libsecret
-          libargon2
-          pinentry-all
-        ];
+    includes = with den.aspects.applications.dev.security.bitwarden; [
+      cli
+      gui
+    ];
 
-        programs.rbw = {
-          enable = true;
+    cli = {
+      homeManager =
+        {
+          pkgs,
+          user,
+          ...
+        }:
+        {
+          home.packages = with pkgs; [
+            bitwarden-cli
+            bws
+            libsecret
+            libargon2
+            pinentry-all
+          ];
 
-          settings = {
-            email = user.email or "markasena@gmail.com";
+          programs.rbw = {
+            enable = true;
+
+            settings = {
+              email = user.email or "markasena@gmail.com";
+            };
           };
         };
-      };
 
-    persistHome.directories = [
-      ".config/Bitwarden"
-      ".config/Bitwarden CLI"
-      ".config/rbw"
-      ".local/share/rbw"
-    ];
+      persistHome.directories = [
+        ".config/Bitwarden CLI"
+        ".config/rbw"
+        ".local/share/rbw"
+      ];
+    };
+
+    gui = {
+      homeManager =
+        { pkgs, ... }:
+        {
+          home.packages = [
+            pkgs.bitwarden-desktop
+          ];
+        };
+
+      persistHome.directories = [
+        ".config/Bitwarden"
+      ];
+    };
   };
 }

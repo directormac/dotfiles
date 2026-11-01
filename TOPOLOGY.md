@@ -78,7 +78,7 @@ sequenceDiagram
 
 - **0** environments, **2** hosts, **1** users
 - Scope chain: flake → flake-system → host → user
-- Trace entries: 328
+- Trace entries: 400
 
 ## Environments
 
@@ -89,24 +89,24 @@ sequenceDiagram
 
 | Host | Aspect Count | Aspects |
 | ------ | -------------- | --------- |
-| sandbox | 5 | define-user/artifex@sandbox, hostname/os, inputs'/os, sandbox, self'/os |
-| super | 7 | define-user/artifex@super, host/resolve(dev), hostname/os, impermanence, inputs'/os, self'/os, super |
+| sandbox | 7 | define-user/artifex@sandbox, host/resolve(default), host/resolve(web), hostname/os, inputs'/os, sandbox, self'/os |
+| super | 8 | define-user/artifex@super, host/resolve(default), host/resolve(web), hostname/os, impermanence, inputs'/os, self'/os, super |
 
 ## Pipes
 
 | Pipe | Scope Boundary | Producers | Collectors |
 | ------ | ---------------- | ----------- | ------------ |
-| cacheHome | flake-system: system=x86_64-linux | sandbox, super | |
-| nixpkgs-overlays | flake-system: system=x86_64-linux | sandbox, super | |
-| persist | flake-system: system=x86_64-linux | sandbox, super | |
-| persistHome | flake-system: system=x86_64-linux | sandbox, super | |
-| secrets | flake-system: system=x86_64-linux | sandbox, super | |
-| cache | flake-system: system=x86_64-linux | super | |
-| codium-extensions | flake-system: system=x86_64-linux | super | |
-| codium-settings | flake-system: system=x86_64-linux | super | |
-| devenv | flake-system: system=x86_64-linux | super | |
-| homeManagerModules | flake-system: system=x86_64-linux | super | |
-| tests | flake-system: system=x86_64-linux | super | |
+| cache | flake-system: system=x86_64-linux | sandbox, super |  |
+| cacheHome | flake-system: system=x86_64-linux | sandbox, super |  |
+| devenv | flake-system: system=x86_64-linux | sandbox, super |  |
+| nixpkgs-overlays | flake-system: system=x86_64-linux | sandbox, super |  |
+| persist | flake-system: system=x86_64-linux | sandbox, super |  |
+| persistHome | flake-system: system=x86_64-linux | sandbox, super |  |
+| secrets | flake-system: system=x86_64-linux | sandbox, super |  |
+| tests | flake-system: system=x86_64-linux | sandbox, super |  |
+| codium-extensions | flake-system: system=x86_64-linux | super |  |
+| codium-settings | flake-system: system=x86_64-linux | super |  |
+| homeManagerModules | flake-system: system=x86_64-linux | super |  |
 
 ## Policies
 

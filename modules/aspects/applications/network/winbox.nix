@@ -1,6 +1,6 @@
-# WinBox MikroTik Router Administration Aspect
+# WinBox MikroTik Router Administration GUI Aspect
 {
-  den.aspects.applications.productivity.winbox = {
+  den.aspects.applications.network.winbox = {
     nixos =
       { pkgs, ... }:
       {

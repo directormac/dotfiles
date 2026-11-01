@@ -136,6 +136,7 @@ Every host in this repository is defined by a single file in [`modules/hosts/`](
     includes = with den.aspects; [
       # High-level roles
       roles.default
+      roles.hardware
       roles.workstation
       roles.dev
       roles.gaming
@@ -195,7 +196,6 @@ Every host in this repository is defined by a single file in [`modules/hosts/`](
       };
 
     description = "New Machine Workstation";
-    isWorkstation = true;
 
     # Optional per-host Home Manager packages or overrides projected to users on this host
     provides.to-users.homeManager = _: {
@@ -206,7 +206,6 @@ Every host in this repository is defined by a single file in [`modules/hosts/`](
   # 2. Register the host entity in Den under its architecture
   den.hosts.x86_64-linux.new-machine = {
     description = "New Machine Workstation";
-    isWorkstation = true;
 
     # Attach declared user(s) to this host
     users.artifex = { };
@@ -240,9 +239,13 @@ Mix and match roles and leaf aspects inside `den.aspects.<new-machine>.includes`
 
 | Role | When to Include | Included Capabilities |
 | :--- | :--- | :--- |
-| **`roles.default`** | **Always** (all hosts, servers & workstations) | Bootloader (`systemd-boot`), locale, networking (`NetworkManager`, firewall), Nix daemon & binary caches, `nh`, security (`sudo`, `polkit`, `pam`), base hardware (`bluetooth`, `graphics`, `input`, `power`), services (`avahi`, `openssh`, `printing`, `samba`, `smartd`, `tailscale`), and core shell (`zsh`, `carapace`, `cli-utils`). |
-| **`roles.workstation`** | Interactive GUI desktops & laptops | Wayland compositors (`hyprland`, `niri`, `mangowm`, `dms`, `greeter`), PipeWire audio, Stylix theming, GTK/XDG portals, file managers (`nautilus`, `thunar`, `udiskie`), browsers (`zen`, `firefox`, `librewolf`, `chromium`, `tor-browser`), terminals (`ghostty`, `kitty`, `foot`), Wayland utilities (`fuzzel`, `cliphist`, `fcitx5`, `wl-kbptr`), media/messaging (`mpv`, `vlc`, `rmpd`, `vesktop`), productivity apps (`obsidian`, `foliate`, `evince`, `localsend`, `anydesk`), and virtualization (`libvirt`, `podman`, `waydroid`). |
-| **`roles.dev`** | Developer workstations | Editors (`neovim`, `neovim-mdkite`, `neovim-org`, `codium`, `helix`, `vim`, `doom-emacs`, `zed`), AI coding agents (`llm-agents`, `opencode`, `pi`, `antigravity`, `copilot`, `mcp`), Git & GitHub CLI (`git`, `github`, `lazygit`), multiplexers (`tmux`, `zellij`, `sesh`, `workmux`, `herdr`), language toolchains (`go`, `rust`, `node`, `elixir`, `lua`, `nix`, `python`, `cc`, `shell`, `markdown`, `data`, `kdl`, `grammars`), dev tools (`mise`, `direnv`, `devenv`, `treefmt`, `sqlite`), security (`bitwarden`, `gpg`, `ssh`, `sops`), and CLI/TUI tools (`television`, `starship`, `zoxide`, `fzf`, `bat`, `btop`, `yazi`, `superfile`). |
+| **`roles.default`** | **Always** (all hosts, bare servers & workstations) | Core OS (`boot`, `locale`, `networking`, `nix`, `nh`, `security`, `users`), remote access (`openssh`, `tailscale`, `artifex` authorized keys, `ssh`, `gpg`, `sops`, `bitwarden.cli`), session management (`tmux`, `herdr`, `sesh`, `workmux`), editors (`neovim`, `vim`), Git (`git`, `github`, `lazygit`), and CLI/TUI essentials (`zsh`, `carapace`, `cli-utils`, `yazi`, `btop`, `fzf`, `zoxide`, `starship`, `bat`, `television`). |
+| **`roles.hardware`** | Physical bare-metal machines | Physical hardware foundations (`bluetooth`, `graphics`, `power`) and local LAN/hardware daemons (`avahi`, `printing`, `samba`, `smartd`). |
+| **`roles.agent`** | AI coding agent hosts & VMs | Headless AI coding agents (`llm-agents`, `pi`/`omp`, `opencode`, `antigravity`, `copilot`, `mcp`, `collie`) and review/markdown TUIs (`hunk`, `lumen`, `leaf`, `mdcat`, `mermaid`, `lazymark`). |
+| **`roles.web`** | Web & fullstack dev hosts | Web runtimes & LSPs (`dev.lang.node` — Node 26, Bun, Deno, Vite+, TypeScript/Tailwind/Svelte/Astro/Emmet LSPs), `sqlite`, `mise`, `devenv`, and `virtualization.podman`. |
+| **`roles.network.cli`** / **`roles.network.gui`** | Network engineering & lab hosts | `cli`: `wireguard`, `mtr`, `doggo`, `rustnet`, `diagnostics` (`nmap`, `tcpdump`, `iperf3`, `socat`, `ipcalc`, `ethtool`, `inetutils`), `wireshark.cli` (`tshark`), `gns3.server`. `gui`: adds `wireshark.gui`, `gns3.gui`, `winbox`. |
+| **`roles.workstation`** | Interactive GUI desktops & laptops | Wayland compositors (`hyprland`, `niri`, `mangowm`, `dms`, `greeter`), PipeWire audio, Stylix theming, GTK/XDG portals, file managers (`nautilus`, `thunar`, `udiskie`), browsers (`zen`, `firefox`, `librewolf`, `chromium`, `tor-browser`), terminals (`ghostty`, `kitty`, `foot`), Wayland utilities (`fuzzel`, `cliphist`, `fcitx5`, `wl-kbptr`), media/messaging (`mpv`, `vlc`, `rmpd`, `vesktop`), productivity apps, `roles.dev.gui`, `roles.network.gui`, and virtualization (`libvirt`, `podman`, `waydroid`). |
+| **`roles.dev`** | Polyglot developer hosts | Aggregates `roles.agent`, `roles.web`, extra terminal editors/muxes (`helix`, `neovim-mdkite`, `neovim-org`, `zellij`, `tuios`), and all language toolchains (`go`, `rust`, `elixir`, `lua`, `nix`, `python`, `cc`, `shell`, `markdown`, `data`, `kdl`, `grammars`). `roles.dev.gui` holds GUI IDEs (`codium`, `zed`, `doom-emacs`, `bitwarden.gui`, `vox`). |
 | **`roles.gaming`** | Gaming machines | `hardware.steam-hardware`, `nix-ld`, `steam`, `mangohud`, `gamescope`, `gamemode`, `lutris`, `heroic`, `bottles`. |
 
 ### Hardware, Storage & System Aspects
@@ -261,17 +264,20 @@ Mix and match roles and leaf aspects inside `den.aspects.<new-machine>.includes`
 | **`virtualization.vm-variant`** | QEMU test VM overrides (`nixos-rebuild build-vm`) with automatic `/persist` and `/cache` tmpfs mounts. |
 
 ### Minimal Headless / Server / Sandbox Host Example
-For a lightweight headless machine or testbed (like `modules/hosts/sandbox.nix`), include only `roles.default` and specific leaf aspects:
+For a lightweight headless server or specialized workload host (like `modules/hosts/sandbox.nix`), start from `roles.default` (which already provides `sshd`, `tailscale`, `tmux`, `herdr`, `neovim`, `btop`, `git`, and your SSH authorized keys) and layer only the workload roles needed:
 ```nix
 den.aspects.my-server = {
   includes = with den.aspects; [
     roles.default
+    # Selectively assign workload roles:
+    roles.agent
+    roles.web
+    roles.network.cli
+
     disk.btrfs
     impermanence
     secrets.agenix
   ];
-  isServer = true;
-  isWorkstation = false;
 };
 ```
 

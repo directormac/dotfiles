@@ -4,6 +4,12 @@
   den,
   ...
 }:
+let
+  sshAuthorizedKeys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID99MAnen+7OJvh5QBYuNpzWT5h4Z0R7p4cxTj9hA3j6 mac@mkra.dev"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAmUC6ZEOjUl/PLfzpaCtfl3Y9/h4Pw172EGJRK3Y+bK"
+  ];
+in
 {
   den.aspects.artifex = {
     includes =
@@ -34,7 +40,10 @@
         hasUserPwdSecret = (config ? age) && (config.age.secrets ? "password-artifex");
       in
       {
-        users.users.root =
+        users.users.root = {
+          openssh.authorizedKeys.keys = sshAuthorizedKeys;
+        }
+        // (
           if hasRootPwdSecret then
             {
               hashedPasswordFile = config.age.secrets."password-root".path;
@@ -51,7 +60,8 @@
             {
               initialHashedPassword = lib.mkDefault null;
               initialPassword = "12345";
-            };
+            }
+        );
       };
 
     secrets =
@@ -95,6 +105,7 @@
         ];
 
         linger = true;
+        openssh.authorizedKeys.keys = sshAuthorizedKeys;
       }
       // (
         if hasPwdSecret then
