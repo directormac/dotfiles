@@ -96,6 +96,7 @@ require('monitors')
 require('bindings')
 require('lookandfeel')
 require('rules')
+require('gaming')
 
 -- DMS Include Configs (guarded for non-VM environments)
 if not is_vm then

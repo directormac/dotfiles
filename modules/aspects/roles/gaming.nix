@@ -12,6 +12,7 @@
       lutris
       heroic
       bottles
+      crossmacro
     ];
   };
 }

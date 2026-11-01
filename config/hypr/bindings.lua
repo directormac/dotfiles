@@ -266,101 +266,6 @@ hl.define_submap('cursor', function()
   end, { description = 'Exit the cursor submap' })
 end)
 
--- Toggle Gamemode / Passthrough manually
-hl.bind(modkey .. ' + F1', function()
-  if cfg.gamemode then
-    cfg.gamemode.set(true, true)
-  else
-    hl.dispatch(hl.dsp.submap('gamemode'))
-  end
-end, { desc = 'Enter gamemode (disable Hyprland bindings)', dont_inhibit = true })
-
-hl.define_submap('gamemode', function()
-  -- Hold Super key to escape gamemode
-  for _, super_key in ipairs({ 'Super_L', 'Super_R' }) do
-    hl.bind(super_key, function()
-      if cfg.gamemode then
-        cfg.gamemode.set(false, true)
-      else
-        hl.dispatch(hl.dsp.submap('reset'))
-      end
-    end, { desc = 'Exit gamemode (hold Super)', long_press = true, dont_inhibit = true })
-  end
-
-  -- Escape hatch and essential window/workspace controls; everything else passes to the game
-  hl.bind(modkey .. ' + F1', function()
-    if cfg.gamemode then
-      cfg.gamemode.set(false, true)
-    else
-      hl.dispatch(hl.dsp.submap('reset'))
-    end
-  end, { desc = 'Exit gamemode', dont_inhibit = true })
-
-  hl.bind(
-    modkey .. ' + F',
-    hl.dsp.window.fullscreen({ mode = 'maximized', action = 'toggle' }),
-    { dont_inhibit = true }
-  )
-
-  hl.bind(
-    modkey .. ' + SHIFT + F',
-    hl.dsp.window.fullscreen({ mode = 'fullscreen', action = 'toggle' }),
-    { dont_inhibit = true }
-  )
-
-  hl.bind(modkey .. ' + SHIFT + Q', hl.dsp.window.close(), { dont_inhibit = true })
-
-  -- Borderless & floating game adjustments while inside gamemode
-  hl.bind(
-    modkey .. ' + SHIFT + Space',
-    Utils.window.toggle_float(),
-    { desc = 'Toggle float/tile (center when floated)', dont_inhibit = true }
-  )
-  hl.bind(modkey .. ' + C', hl.dsp.window.center(), { desc = 'Center window', dont_inhibit = true })
-  hl.bind(
-    modkey .. ' + ALT + R',
-    Utils.window.cycle_resolution(),
-    { desc = 'Cycle resolution presets', dont_inhibit = true }
-  )
-  hl.bind(modkey .. ' + ALT + P', hl.dsp.window.pin(), { desc = 'Pin floating companion window', dont_inhibit = true })
-  hl.bind(modkey .. ' + mouse:272', hl.dsp.window.drag(), { mouse = true, dont_inhibit = true })
-  hl.bind(modkey .. ' + mouse:273', hl.dsp.window.resize(), { mouse = true, dont_inhibit = true })
-
-  -- Window movement in gamemode (tiling left/right, center when floated)
-  local gamemode_move_binds = {
-    { key = 'H', direction = 'left' },
-    { key = 'L', direction = 'right' },
-    { key = 'J', direction = 'down' },
-    { key = 'K', direction = 'up' },
-    { key = 'left', direction = 'left' },
-    { key = 'right', direction = 'right' },
-    { key = 'down', direction = 'down' },
-    { key = 'up', direction = 'up' },
-  }
-  for _, bind in ipairs(gamemode_move_binds) do
-    hl.bind(modkey .. ' + ' .. bind.key, hl.dsp.focus({ direction = bind.direction }), { dont_inhibit = true })
-    hl.bind(
-      modkey .. ' + SHIFT + ' .. bind.key,
-      Utils.window.move(bind.direction),
-      { desc = 'Move window ' .. bind.direction .. ' (center when floated)', dont_inhibit = true }
-    )
-  end
-
-  -- Switch workspaces with modkey + [0-9]
-  -- Move active window to a workspace with modkey + SHIFT + [0-9]
-  for i = 1, 10 do
-    local key = i % 10 -- 10 maps to key 0
-    hl.bind(modkey .. ' + ' .. key, hl.dsp.focus({ workspace = i }), {
-      desc = 'Move to workspace' .. key,
-      dont_inhibit = true,
-    })
-    hl.bind(modkey .. ' + SHIFT + ' .. key, hl.dsp.window.move({ workspace = i }), {
-      desc = 'Move window to ' .. '[' .. key .. ']' .. 'workspace.',
-      dont_inhibit = true,
-    })
-  end
-end)
-
 --- Applications
 
 -- Essential application bindings.
@@ -424,6 +329,13 @@ hl.bind(
   modkey .. ' + SHIFT + C',
   hl.dsp.exec_cmd('dms ipc call quickCapture menu'),
   { desc = 'DMS Quick Capture Menu' }
+)
+hl.bind(
+  modkey .. ' + ALT + Print',
+  hl.dsp.exec_cmd(
+    'sh -c \'if dms ipc call quickCapture recordStatus | grep -Fq \'"isRecording":true\'; then dms ipc call quickCapture recordStop && hyprctl notify 1 2000 "rgb(f38ba8)" "Screen Recording Stopped"; else dms ipc call quickCapture recordToggle full && hyprctl notify 1 2000 "rgb(a6e3a1)" "Screen Recording Started"; fi\''
+  ),
+  { desc = 'Toggle screen recording' }
 )
 
 -- === DMS Clipboard & History ===

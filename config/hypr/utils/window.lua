@@ -59,6 +59,10 @@ function M.toggle_float()
     local win = hl.get_active_window()
     if not win then return end
 
+    if (win.fullscreen or 0) ~= 0 or (win.fullscreen_client or 0) ~= 0 then
+      hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0 }))
+    end
+
     if win.floating then
       hl.dispatch(hl.dsp.window.float({ action = 'unset', window = win }))
     else
@@ -112,6 +116,9 @@ function M.cycle_resolution(presets)
   return function()
     local win = hl.get_active_window()
     if not win then return end
+    if (win.fullscreen or 0) ~= 0 or (win.fullscreen_client or 0) ~= 0 then
+      hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0 }))
+    end
 
     if not win.floating then hl.dispatch(hl.dsp.window.float({ action = 'set', window = win })) end
 
