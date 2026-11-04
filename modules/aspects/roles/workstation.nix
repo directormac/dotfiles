@@ -33,6 +33,7 @@
       applications.terminals.ghostty
       applications.terminals.kitty
       applications.terminals.foot
+      applications.terminals.herdr
 
       # Wayland Utilities
       applications.wayland.wl-kbptr

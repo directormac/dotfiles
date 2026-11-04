@@ -14,7 +14,10 @@ in
       { lib, nixpkgs-overlays, ... }:
       {
         nixpkgs = {
-          config.allowUnfree = lib.mkDefault true;
+          config = {
+            allowUnfree = lib.mkDefault true;
+            problems.handlers."gtk+".broken = "warn";
+          };
           overlays = lib.unique nixpkgs-overlays;
         };
       };

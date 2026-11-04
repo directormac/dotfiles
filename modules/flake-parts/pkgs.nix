@@ -39,6 +39,7 @@
 
         config = {
           allowUnfree = true;
+          problems.handlers."gtk+".broken = "warn";
           # allowDeprecatedx86_64Darwin = true;
         };
 

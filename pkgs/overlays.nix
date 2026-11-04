@@ -42,6 +42,12 @@
 
     collie = final.callPackage ./by-name/collie/package.nix { };
 
+    herdr-app = final.callPackage ./by-name/herdr-app/package.nix {
+      inherit (final) herdr-core;
+    };
+
+    herdr-core = final.callPackage ./by-name/herdr-core/package.nix { };
+
     # khal in nixpkgs declares `sphinxBuilders = [ "html" "man" ];`.
     # In nixpkgs with structuredAttrs enabled, bash arrays in .attrs.sh
     # cause sphinx-hook's `eval "__sphinxBuilders=($sphinxBuilders)"` to

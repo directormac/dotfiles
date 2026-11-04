@@ -46,7 +46,7 @@
             fontconfig
             freetype
             glib
-            gtk2
+            gtk3
             libGL
             libGLX
             libX11

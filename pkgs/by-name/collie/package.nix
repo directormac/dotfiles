@@ -23,7 +23,7 @@ let
     };
 
     "linux-x64" = {
-      sha256 = "sha256-l918oL0lkf6eFgoKXZDHPev966Nxk4gIjyM5osErQWw=";
+      sha256 = "sha256-ArEgai6hAbrxaXvsm1EoRd+w652XBpbSMIKJSq+OTj8=";
       url = "https://github.com/AltanS/collie/releases/download/v${version}/collie-${version}-linux-x64.tar.gz";
     };
 
@@ -38,7 +38,7 @@ let
     };
   };
   system = stdenv.hostPlatform.system;
-  version = "1.25.2";
+  version = "1.26.0-edge.1";
 in
 stdenv.mkDerivation {
   inherit version;
