@@ -398,7 +398,7 @@ hl.define_submap('gamemode', function()
 
   -- Toggle holding down Right Mouse Button (RMB) via thumb button 275
   hl.bind(
-    'mouse:275',
+    'ALT + mouse:275',
     function() set_rmb_lock(not rmb_toggle_active) end,
     { desc = 'Toggle hold Right Mouse Button (RMB)', dont_inhibit = true }
   )
