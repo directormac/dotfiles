@@ -79,6 +79,8 @@
         ];
 
         xdg.configFile."hypr".source = config.lib.dots.link "hypr";
+        xdg.configFile."hyprland-preview-share-picker".source =
+          config.lib.dots.link "hyprland-preview-share-picker";
       };
 
     persistHome.directories = [

@@ -48,6 +48,18 @@
 
     herdr-core = final.callPackage ./by-name/herdr-core/package.nix { };
 
+    hyprland-preview-share-picker = prev.hyprland-preview-share-picker.overrideAttrs (old: rec {
+      version = "0.3.1";
+      src = final.fetchFromGitHub {
+        owner = "WhySoBad";
+        repo = "hyprland-preview-share-picker";
+        tag = "v${version}";
+        fetchSubmodules = true;
+        hash = "sha256-0yn7YG18SC6+h3vkJNDUda/esmBl6U1tu1LHIIXSknc=";
+      };
+      cargoHash = "sha256-4nd0X6Ii6pbpQgzFCw2yXhl2+C5FyqDsHtbzKNpGW5o=";
+    });
+
     # khal in nixpkgs declares `sphinxBuilders = [ "html" "man" ];`.
     # In nixpkgs with structuredAttrs enabled, bash arrays in .attrs.sh
     # cause sphinx-hook's `eval "__sphinxBuilders=($sphinxBuilders)"` to
