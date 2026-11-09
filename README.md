@@ -129,7 +129,7 @@ modules/
 │   │   │   └── tree-sitter/ # grammars
 │   │   ├── gaming/          # steam, mangohud, gamescope, gamemode, lutris, heroic, bottles, nix-ld
 │   │   ├── media/           # mpv, vlc, rmpd, cava, yt-dlp, imv, feh, mpvpaper
-│   │   ├── messaging/       # vesktop
+│   │   ├── messaging/       # vesktop, telegram
 │   │   ├── network/         # wireguard, mtr, doggo, rustnet, diagnostics, wireshark (cli/gui), gns3 (server/gui), winbox
 │   │   ├── productivity/    # tuxedo, evince, foliate, galculator, localsend, anydesk, scrcpy, obsidian, obs-studio, disks, zennotes, torlink
 │   │   ├── shell/           # zsh (with histdb), carapace, yazi, superfile, cli-utils
@@ -178,7 +178,7 @@ When auditing an application that writes to `~/.config`, `~/.local/share`, `~/.l
 | **Identity, Keys & Secrets** | `persist` / `persistHome` | `/etc/machine-id`, `/etc/ssh/ssh_host_*_key`, `/var/lib/systemd/credential.secret`, `.ssh` (`0700`), `.gnupg`, `.config/agenix`, `.local/share/keyrings` |
 | **System & Network State** | `persist` | `/var/log`, `/var/lib/nixos`, `/etc/NetworkManager/system-connections`, `/var/lib/NetworkManager`, `/var/lib/tailscale`, `/var/lib/bluetooth`, `/var/lib/libvirt` |
 | **Sessions, History & Databases** | `persistHome` | `.local/state/tmux` (resurrect), `.local/share/zsh` & `.histdb`, `.local/share/zoxide`, `.local/share/television`, `.local/state/nvim` & `.local/share/nvim`, `.local/share/opencode` & `.local/state/opencode`, `.local/share/dankcal` |
-| **Mutable App Configurations** | `persistHome` | Browser profiles (`.config/zen`, `.mozilla`, `.config/chromium`), `.config/VSCodium`, `.config/vesktop`, `.config/obsidian`, `.config/fcitx5`, `.config/vlc`, `.config/torlink`, `.config/zennotes`, `.config/Thunar` |
+| **Mutable App Configurations** | `persistHome` | Browser profiles (`.config/zen`, `.mozilla`, `.config/chromium`), `.config/VSCodium`, `.config/vesktop`, `.local/share/TelegramDesktop`, `.config/obsidian`, `.config/fcitx5`, `.config/vlc`, `.config/torlink`, `.config/zennotes`, `.config/Thunar` |
 | **Language & Package Caches** | `cacheHome` | `.npm`, `.bun`, `.local/share/vite-plus`, `.cargo`, `.rustup`, `.config/go`, `.cache/uv`, `.local/share/uv`, `.local/share/mise`, `.cache/mise`, `.local/share/nix` |
 | **Env & Tooling Caches** | `cacheHome` | `.local/share/direnv`, `.local/share/devenv`, `.cache/nix-index`, `.local/share/qalculate`, `Downloads`, `.cache` |
 | **Browser & Electron Caches** | `cacheHome` | `.cache/zen`, `.cache/mozilla`, `.cache/librewolf`, `.cache/chromium`, `.config/ZenNotes` (Electron GPU/code cache) |

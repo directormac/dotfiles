@@ -42,7 +42,7 @@ hl.window_rule({
 
 hl.window_rule({
   name = 'idle-inhibit-fullscreen-media',
-  match = { class = '^(mpv|vlc|vesktop|discord|steam)$' },
+  match = { class = '^(mpv|vlc|vesktop|discord|steam|telegram-desktop|org.telegram.desktop)$' },
   idle_inhibit = 'fullscreen',
 })
 

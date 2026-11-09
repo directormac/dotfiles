@@ -19,6 +19,7 @@ xdg-mime default nvim.desktop text/plain
 
 xdg-mime default thunar.desktop inode/directory
 xdg-mime default vesktop.desktop x-scheme-handler/discord
+xdg-mime default org.telegram.desktop.desktop x-scheme-handler/tg
 xdg-mime default vlc.desktop video/mp4
 xdg-mime default org.gnome.Evince.desktop application/pdf
 xdg-mime default com.github.johnfactotum.Foliate.desktop application/epub+zip

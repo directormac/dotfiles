@@ -52,6 +52,7 @@
       applications.media.feh
       applications.media.mpvpaper
       applications.messaging.vesktop
+      applications.messaging.telegram
 
       # Productivity & Utilities
       applications.productivity.tuxedo
