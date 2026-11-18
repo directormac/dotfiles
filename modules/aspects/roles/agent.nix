@@ -15,7 +15,7 @@
       # Diff, Review & Markdown Terminal Viewers
       dev.shell.hunk
       dev.shell.lumen
-      dev.shell.leaf
+      # dev.shell.leaf
       dev.shell.mdcat
       dev.shell.mermaid
       dev.shell.lazymark
