@@ -30,6 +30,25 @@ hl.window_rule({
   idle_inhibit = 'fullscreen', -- Only inhibit idle when actually fullscreen (not on launchers)
 })
 
+-- AION2 DPS meter overlay: keep it floating, pinned across workspaces, and
+-- frameless/unblurred so the transparent meter isn't tiled or framed.
+-- The class is lowercase on the native Wayland backend but "A2tools-dps-meter"
+-- when launched with GDK_BACKEND=x11 (needed for WebKitGTK 2.54 to render),
+-- so match case-insensitively.
+-- Note: on Wayland an app cannot draw over a *truly* fullscreen game — run AION2
+-- borderless/windowed (Super+F in gamemode) for the meter to be visible.
+hl.window_rule({
+  name = 'aion-dps-meter',
+  match = {
+    class = '(?i)^(a2tools%-dps%-meter)$',
+  },
+  float = true,
+  pin = true,
+  center = true,
+  no_blur = true,
+  border_size = 0,
+})
+
 -- Float and center Wine/Proton installers, setup wizards, launchers, and utilities
 -- so dwindle tiling doesn't stretch fixed-size dialogs or offset XWayland cursor rects
 hl.window_rule({

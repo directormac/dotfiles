@@ -13,6 +13,7 @@
       heroic
       bottles
       crossmacro
+      a2tools-dps-meter
     ];
   };
 }
