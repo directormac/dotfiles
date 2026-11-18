@@ -48,16 +48,18 @@
 
     herdr-core = final.callPackage ./by-name/herdr-core/package.nix { };
 
-    hyprland-preview-share-picker = prev.hyprland-preview-share-picker.overrideAttrs (old: rec {
-      version = "0.3.1";
+    hyprland-preview-share-picker = prev.hyprland-preview-share-picker.overrideAttrs (_old: rec {
+      cargoHash = "sha256-4nd0X6Ii6pbpQgzFCw2yXhl2+C5FyqDsHtbzKNpGW5o=";
+
       src = final.fetchFromGitHub {
+        fetchSubmodules = true;
+        hash = "sha256-0yn7YG18SC6+h3vkJNDUda/esmBl6U1tu1LHIIXSknc=";
         owner = "WhySoBad";
         repo = "hyprland-preview-share-picker";
         tag = "v${version}";
-        fetchSubmodules = true;
-        hash = "sha256-0yn7YG18SC6+h3vkJNDUda/esmBl6U1tu1LHIIXSknc=";
       };
-      cargoHash = "sha256-4nd0X6Ii6pbpQgzFCw2yXhl2+C5FyqDsHtbzKNpGW5o=";
+
+      version = "0.3.1";
     });
 
     # khal in nixpkgs declares `sphinxBuilders = [ "html" "man" ];`.
@@ -156,6 +158,20 @@
     mmdr = final.mermaid-rs-renderer;
     nixfmt = inputs.nixfmt-rs.packages.${final.stdenv.hostPlatform.system}.default or prev.nixfmt;
     nixfmt-rfc-style = final.nixfmt;
+
+    # This nixpkgs pin ships MediaInfo 26.10, whose regression breaks
+    # pymediainfo's cover-data test. The pinned derivation hardcodes its
+    # install check with `pytest -k 'not test_parse_url'` and ignores
+    # disabledTests, so deselect the broken test directly until the nixpkgs
+    # input is bumped.
+    python314Packages = prev.python314Packages.overrideScope (
+      _self: super: {
+        pymediainfo = super.pymediainfo.overrideAttrs (_old: {
+          installCheckPhase = "py.test -k 'not test_parse_url and not test_parse_cover_data' tests\n";
+        });
+      }
+    );
+
     zsh-histdb-src = inputs.zsh-histdb-src or null;
   };
 

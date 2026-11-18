@@ -13,7 +13,7 @@ let
     sourceRoot = "${src.name}/agent";
   };
   src = fetchFromGitHub {
-    hash = "sha256-/cL2DivIE9KPr/P+vnricT/fcb5pngszG5mkaXRYJJ0=";
+    hash = "sha256-ia9d2XXIGLvThN89f4X3fAitWmdwXEezpwNLwKppB1k=";
     owner = "coldi1337";
     repo = "dms-bitwarden-cli";
     rev = version;
@@ -32,7 +32,7 @@ let
     pname = "qs-bitwarden-vault";
     sourceRoot = "${src.name}/vault";
   };
-  version = "dms/1.11.6-dms.6";
+  version = "dms/1.11.6-dms.7";
 in
 stdenvNoCC.mkDerivation {
   inherit version src;
