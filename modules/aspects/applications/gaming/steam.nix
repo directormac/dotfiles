@@ -10,7 +10,6 @@
         ...
       }:
       let
-        hasAmd = hasAspect (den.aspects.hardware.graphics.amd or null);
         hasAspect = aspect: (host ? hasAspect) && aspect != null && host.hasAspect aspect;
         hasNvidia = hasAspect (den.aspects.hardware.graphics.nvidia or null);
         hasNvidiaPrime =
@@ -86,8 +85,6 @@
             package = pkgs.steam.override {
               extraEnv = {
                 MANGOHUD = true;
-                MANGOHUD_DLSYM = "1";
-                OBS_VKCAPTURE = true;
                 PROTON_ENABLE_HDR = true;
                 # Keep PROTON_ENABLE_WAYLAND disabled by default: winewayland.drv breaks Win32 ClipCursor
                 # pointer confinement across multi-monitor setups and breaks the Steam overlay.
@@ -95,9 +92,6 @@
                 PROTON_USE_NTSYNC = true;
                 PROTON_USE_WOW64 = true;
                 PULSE_SINK = "Game";
-              }
-              // lib.optionalAttrs (!hasNvidia || hasAmd) {
-                RADV_TEX_ANISO = 16;
               }
               // lib.optionalAttrs hasNvidiaPrime {
                 NV_PRIME_RENDER_OFFLOAD = "1";
@@ -180,7 +174,6 @@
         ...
       }:
       let
-        hasAmd = hasAspect (den.aspects.hardware.graphics.amd or null);
         hasAspect = aspect: (host ? hasAspect) && aspect != null && host.hasAspect aspect;
         hasNvidia = hasAspect (den.aspects.hardware.graphics.nvidia or null);
         hasNvidiaPrime =
@@ -192,15 +185,11 @@
           (pkgs.steam.override {
             extraEnv = {
               MANGOHUD = true;
-              OBS_VKCAPTURE = true;
               PROTON_ENABLE_HDR = true;
               # PROTON_ENABLE_WAYLAND disabled by default to preserve XWayland ClipCursor confinement
               PROTON_USE_NTSYNC = true;
               PROTON_USE_WOW64 = true;
               PULSE_SINK = "Game";
-            }
-            // lib.optionalAttrs (!hasNvidia || hasAmd) {
-              RADV_TEX_ANISO = 16;
             }
             // lib.optionalAttrs hasNvidiaPrime {
               NV_PRIME_RENDER_OFFLOAD = "1";

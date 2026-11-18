@@ -204,8 +204,8 @@ local function is_fullscreen_game(win)
   return false
 end
 
--- Forward declaration of set_rmb_lock
-local set_rmb_lock
+-- Forward declaration of set_mouse_lock
+local set_mouse_lock
 
 local function set_gamemode(enabled, manual_toggle)
   if manual_toggle then is_manual_gamemode = enabled end
@@ -230,7 +230,7 @@ local function set_gamemode(enabled, manual_toggle)
   elseif not enabled and is_gamemode_active then
     is_gamemode_active = false
     is_manual_gamemode = false
-    if set_rmb_lock then set_rmb_lock(false) end
+    if set_mouse_lock then set_mouse_lock(false) end
     hl.dispatch(hl.dsp.submap('reset'))
     hl.config({
       input = {
@@ -264,20 +264,24 @@ hl.on('window.fullscreen', function() evaluate_gamemode() end)
 hl.on('window.close', function() evaluate_gamemode() end)
 
 --------------------------------------------------------------------------------
--- 3. RIGHT MOUSE BUTTON LOCK (RMB TOGGLE)
+-- 3. MOUSE BUTTON LOCK (LMB + RMB TOGGLE)
 --------------------------------------------------------------------------------
 
-local rmb_toggle_active = false
-set_rmb_lock = function(active)
-  if rmb_toggle_active == active then return end
-  rmb_toggle_active = active
-  hl.dispatch(hl.dsp.send_key_state({
-    mods = '',
-    key = 'mouse:273',
-    state = active and 'down' or 'up',
-  }))
+local mouse_lock_active = false
+set_mouse_lock = function(active)
+  if mouse_lock_active == active then return end
+  mouse_lock_active = active
+
+  -- Hold LMB and RMB together, so both arrive as held-down buttons
+  for _, button in ipairs({ 'mouse:272', 'mouse:273' }) do
+    hl.dispatch(hl.dsp.send_key_state({
+      mods = '',
+      key = button,
+      state = active and 'down' or 'up',
+    }))
+  end
 end
-cfg.gamemode_set_rmb_lock = set_rmb_lock
+cfg.gamemode_set_mouse_lock = set_mouse_lock
 
 --------------------------------------------------------------------------------
 -- 4. GAMEMODE BINDINGS & SUBMAP
@@ -296,7 +300,7 @@ hl.define_submap('gamemode', function()
   -- Hold Super key to escape gamemode
   for _, super_key in ipairs({ 'Super_L', 'Super_R' }) do
     hl.bind(super_key, function()
-      set_rmb_lock(false)
+      set_mouse_lock(false)
       if cfg.gamemode then
         cfg.gamemode.set(false, true)
       else
@@ -307,7 +311,7 @@ hl.define_submap('gamemode', function()
 
   -- Escape hatch: modkey + F1 to exit gamemode
   hl.bind(modkey .. ' + F1', function()
-    set_rmb_lock(false)
+    set_mouse_lock(false)
     if cfg.gamemode then
       cfg.gamemode.set(false, true)
     else
@@ -415,11 +419,11 @@ hl.define_submap('gamemode', function()
     { desc = 'Toggle screen recording', dont_inhibit = true }
   )
 
-  -- Toggle holding down Right Mouse Button (RMB) via thumb button 275
+  -- Toggle holding down both Left and Right Mouse Button via thumb button 275
   hl.bind(
     'ALT + mouse:275',
-    function() set_rmb_lock(not rmb_toggle_active) end,
-    { desc = 'Toggle hold Right Mouse Button (RMB)', dont_inhibit = true }
+    function() set_mouse_lock(not mouse_lock_active) end,
+    { desc = 'Toggle hold Left + Right Mouse Button', dont_inhibit = true }
   )
 
   -- Window movement in gamemode (tiling left/right, center when floated)
