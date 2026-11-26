@@ -34,7 +34,7 @@
           gpu_stats = true;
           gpu_temp = true;
           gpu_text = "GPU";
-          no_display = true;
+          no_display = false;
           present_mode = true;
           ram = true;
           show_fps_limit = true;

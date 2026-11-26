@@ -7,6 +7,7 @@
       hardware.bluetooth
       hardware.graphics
       hardware.power
+      hardware.sensors
 
       # Local LAN & Hardware Daemons
       services.avahi
