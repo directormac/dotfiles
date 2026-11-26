@@ -40,50 +40,77 @@ let
         outputHashMode = "recursive";
       };
     in
-    pkgs.buildNpmPackage {
+    pkgs.stdenv.mkDerivation (finalAttrs: {
       __structuredAttrs = true;
       buildInputs = [ pkgs.openssl ];
-      dontUseCmakeConfigure = true;
-      nativeBuildInputs = [ pkgs.cmake ];
-      nodejs = pkgs.nodejs_22;
-      npmDepsHash = "sha256-ff51LO8a87Y3VI38J2TLEIcIOkohr81OTGpBp7UO3Nc=";
-      npmFlags = [ "--ignore-scripts" ];
-      pname = "torlink";
 
-      postBuild = ''
+      buildPhase = ''
+        runHook preBuild
+        pnpm run build
         node scripts/postbuild.cjs
+        runHook postBuild
       '';
 
-      postInstall = ''
-        pushd $out/lib/node_modules/torlnk-rd/node_modules/node-datachannel || pushd $out/lib/node_modules/torlnk/node_modules/node-datachannel
+      dontUseCmakeConfigure = true;
 
-        substituteInPlace CMakeLists.txt \
-          --replace-fail \
-          'set(OPENSSL_USE_STATIC_LIBS TRUE)' \
-          'set(OPENSSL_USE_STATIC_LIBS FALSE)'
+      installPhase = ''
+        runHook preInstall
 
-        mkdir -p node_modules
-        cp -r ${libdatachannelBuildDeps}/node_modules/. node_modules/
-        patchShebangs --build node_modules
+        mkdir -p $out/lib/torlink $out/bin
+        cp -r dist package.json node_modules $out/lib/torlink/
 
-        export npm_config_nodedir=${pkgs.lib.getDev pkgs.nodejs_22}
+        datachannelDir=$(find $out/lib/torlink/node_modules -maxdepth 4 -type d -name node-datachannel | head -n 1)
+        if [ -n "$datachannelDir" ]; then
+          pushd "$datachannelDir"
 
-        node_modules/.bin/cmake-js compile \
+          substituteInPlace CMakeLists.txt \
+            --replace-fail \
+            'set(OPENSSL_USE_STATIC_LIBS TRUE)' \
+            'set(OPENSSL_USE_STATIC_LIBS FALSE)'
+
+          mkdir -p node_modules
+          cp -r ${libdatachannelBuildDeps}/node_modules/. node_modules/
+          patchShebangs --build node_modules
+
+          export npm_config_nodedir=${pkgs.lib.getDev pkgs.nodejs_22}
+
+          node_modules/.bin/cmake-js compile \
             --CDFETCHCONTENT_SOURCE_DIR_LIBDATACHANNEL=${libdatachannel} \
             --CDFETCHCONTENT_FULLY_DISCONNECTED=ON
 
-        find build -mindepth 1 -maxdepth 1 -not -name Release -exec rm -rf {} +
-        find build/Release -mindepth 1 -not -name 'node_datachannel.node' -exec rm -rf {} +
-        popd
+          find build -mindepth 1 -maxdepth 1 -not -name Release -exec rm -rf {} +
+          find build/Release -mindepth 1 -not -name 'node_datachannel.node' -exec rm -rf {} +
+          popd
+        fi
 
-        wrapProgram $out/bin/torlnk \
+        makeWrapper ${pkgs.nodejs_22}/bin/node $out/bin/torlnk \
+          --add-flags "$out/lib/torlink/dist/cli.cjs" \
           --prefix PATH : ${
             pkgs.lib.makeBinPath [
               pkgs.wl-clipboard
               pkgs.xclip
             ]
           }
+
+        runHook postInstall
       '';
+
+      nativeBuildInputs = [
+        pkgs.cmake
+        pkgs.makeWrapper
+        pkgs.nodejs_22
+        pkgs.pnpm
+        pkgs.pnpmConfigHook
+      ];
+
+      pname = "torlink";
+
+      pnpmDeps = pkgs.fetchPnpmDeps {
+        inherit (finalAttrs) pname version src;
+        fetcherVersion = 4;
+        hash = "sha256-pPSiOtm8VcXzZh8KG5cQzUtrbuhPOXmohSpzKYWcXyM=";
+        inherit (pkgs) pnpm;
+      };
 
       src = inputs.torlink;
       strictDeps = true;
@@ -96,7 +123,7 @@ let
         mainProgram = "torlnk";
         platforms = pkgs.lib.platforms.linux;
       };
-    };
+    });
 in
 {
   flake-file.inputs = {
