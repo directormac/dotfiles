@@ -34,6 +34,13 @@ stdenv.mkDerivation rec {
     runHook postInstall
   '';
 
+  nativeBuildInputs = [
+    autoPatchelfHook
+    dpkg
+  ];
+
+  pname = "a2tools-dps-meter";
+
   # WebKitGTK 2.54's Wayland backend renders an empty surface for this app
   # (the Rust backend still captures DPS data). Upstream documents
   # GDK_BACKEND=x11 as the workaround, so bake it into the launch entries.
@@ -43,13 +50,6 @@ stdenv.mkDerivation rec {
     done
   '';
 
-  nativeBuildInputs = [
-    autoPatchelfHook
-    dpkg
-  ];
-
-  pname = "a2tools-dps-meter";
-
   # dlopen()'d at runtime: pcap capture, appindicator tray, Wayland layer shell.
   runtimeDependencies = [
     gtk-layer-shell
@@ -58,7 +58,7 @@ stdenv.mkDerivation rec {
   ];
 
   src = fetchurl {
-    hash = "sha256-iqI13DYeRselzFVlhhHmAQdWb125b3dzrXfBC8w6G0g=";
+    hash = "sha256-PIi3jFTnutMSv0Bu602Bs5m0kLvOXrR+VKjcrzfkrsU=";
     url = "https://github.com/taengu/A2Tools-DPS-Meter/releases/download/v${version}/${pname}_${version}_amd64.deb";
   };
 
@@ -68,7 +68,7 @@ stdenv.mkDerivation rec {
     runHook postUnpack
   '';
 
-  version = "2.0.99";
+  version = "2.1.6";
 
   meta = {
     description = "DPS meter for AION2 that works for any region";
