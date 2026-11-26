@@ -40,9 +40,9 @@
           show_fps_limit = true;
           # GPU
           throttling_status = true;
-          toggle_fps_limit = "Shift_R+F1";
+          toggle_fps_limit = "Shift_R+F10";
           # Keybinds
-          toggle_hud = "Shift_R+F12";
+          toggle_hud = "Shift_R+F11";
           vram = true;
           vsync = 2;
         };
