@@ -156,6 +156,45 @@
         prev.mermaid-cli;
 
     mmdr = final.mermaid-rs-renderer;
+
+    # Nix 2.35+ lazy-trees makes `nix flake metadata --json` return a store
+    # path without materializing it in /nix/store, causing nix-update's
+    # subsequent `nix-instantiate` call to fail with ENOENT after editing
+    # `version`. Materialize via `nix flake prefetch` when the path is absent.
+    nix-update = prev.nix-update.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        python3 - <<'PY'
+        from pathlib import Path
+
+        path = Path("nix_update/options.py")
+        src = path.read_text()
+        target = "        if not isinstance(path, str):\n            return None\n"
+        replacement = "\n".join([
+            "        if not isinstance(path, str):",
+            "            return None",
+            "        if not Path(path).exists():",
+            "            prefetch = subprocess.run(",
+            '                ["nix", "flake", "prefetch", "--json", "."],',
+            "                cwd=import_path,",
+            "                capture_output=True,",
+            "                text=True,",
+            "                check=False,",
+            "            )",
+            "            if prefetch.returncode == 0:",
+            "                try:",
+            '                    prefetched = json.loads(prefetch.stdout).get("storePath")',
+            "                    if isinstance(prefetched, str):",
+            "                        path = prefetched",
+            "                except json.JSONDecodeError:",
+            "                    pass",
+            "",
+        ])
+        assert target in src, "Expected snippet not found in nix_update/options.py"
+        path.write_text(src.replace(target, replacement, 1))
+        PY
+      '';
+    });
+
     nixfmt = inputs.nixfmt-rs.packages.${final.stdenv.hostPlatform.system}.default or prev.nixfmt;
     nixfmt-rfc-style = final.nixfmt;
 
