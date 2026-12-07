@@ -44,6 +44,8 @@
           fi
         '';
 
+        home.file.".mozilla/native-messaging-hosts".force = true;
+
         programs.firefox = {
           inherit (common) nativeMessagingHosts policies;
           enable = true;

@@ -105,12 +105,6 @@
 
         programs.dank-calendar = lib.mkIf (inputs ? dankcalendar) {
           enable = true;
-
-          package =
-            inputs.dankcalendar.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs
-              (_old: {
-                vendorHash = "sha256-0dhVy8BNTRrNo1cFAVlR80yaUMqa2PCNbx4cYl04g9g=";
-              });
         };
 
         programs.dank-material-shell = lib.mkIf (inputs ? dms) {

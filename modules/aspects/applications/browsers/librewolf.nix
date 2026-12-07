@@ -34,6 +34,8 @@
           }
         );
 
+        home.file.".librewolf/native-messaging-hosts".force = true;
+
         programs.librewolf = {
           inherit (common) nativeMessagingHosts;
           inherit (common) policies;

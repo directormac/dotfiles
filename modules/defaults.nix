@@ -64,6 +64,11 @@
   den.default.nixos.nixpkgs.overlays = [ inputs.self.overlays.default ];
   den.default.nixos.system.stateVersion = "26.05";
 
+  # Opt hosts into user `provides.to-hosts` (e.g. artifex/to-hosts for root password/keys)
+  den.schema.host.includes = [
+    den.batteries.mutual-provider
+  ];
+
   # Enable both the OS `user` class (`users.users.<name>`) and Home Manager for all declared users
   den.schema.user.classes = lib.mkDefault [
     "user"

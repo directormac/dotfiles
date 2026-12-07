@@ -21,6 +21,7 @@ let
   });
 
   tmuxx = tmux.overrideAttrs (oldAttrs: {
+    buildInputs = (oldAttrs.buildInputs or [ ]) ++ [ pkgs.zlib ];
     # git builds report `tmux -V` as "next-3.x", failing versionCheckHook
     doInstallCheck = false;
     pname = "tmuxx";
