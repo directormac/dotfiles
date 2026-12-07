@@ -433,14 +433,33 @@
           "enabled": true
         },
         {
-          "id": "network_speed_monitor",
+          "id": "sysmon",
           "enabled": true,
-          "hideWhenIdle": true,
-          "compactMode": true
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "net",
+              "vals": [
+                "down",
+                "up"
+              ],
+              "compact": true,
+              "hideIdle": true
+            }
+          ]
         },
         {
-          "id": "cpuUsage",
-          "enabled": true
+          "id": "sysmon",
+          "enabled": true,
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
         },
         {
           "id": "amdGpuMonitor",
@@ -473,7 +492,7 @@
       "maximizeWidgetIcons": true,
       "maximizeWidgetText": false,
       "widgetPadding": 8,
-      "batteryColorMode": "theme",
+      "batteryColorMode": "lowcharging",
       "gothCornersEnabled": false,
       "gothCornerRadiusOverride": false,
       "gothCornerRadiusValue": 12,
@@ -570,12 +589,31 @@
         "clipboard",
         "notificationButton",
         {
-          "id": "network_speed_monitor",
-          "enabled": true
+          "id": "sysmon",
+          "enabled": true,
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "net",
+              "vals": [
+                "down",
+                "up"
+              ]
+            }
+          ]
         },
         {
-          "id": "cpuUsage",
-          "enabled": true
+          "id": "sysmon",
+          "enabled": true,
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
         },
         {
           "id": "amdGpuMonitor",
@@ -604,7 +642,7 @@
       "maximizeWidgetIcons": true,
       "maximizeWidgetText": false,
       "widgetPadding": 8,
-      "batteryColorMode": "theme",
+      "batteryColorMode": "lowcharging",
       "gothCornersEnabled": false,
       "gothCornerRadiusOverride": false,
       "gothCornerRadiusValue": 12,
@@ -847,7 +885,7 @@
     }
   },
   "barInsetPaddingSyncAll": true,
-  "configVersion": 44,
+  "configVersion": 50,
   "workspaceNameIcons": {
     "special": {
       "type": "icon",
@@ -1040,5 +1078,7 @@
   ],
   "lockScreenShowPowerActions": true,
   "keybindsFloatingWindow": true,
-  "muxType": "tmux"
+  "muxType": "tmux",
+  "motionDuration": 0,
+  "controlCenterColumns": 8
 }
