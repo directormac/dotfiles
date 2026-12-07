@@ -61,6 +61,9 @@ function M.toggle_float()
 
     if (win.fullscreen or 0) ~= 0 or (win.fullscreen_client or 0) ~= 0 then
       hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0 }))
+      if not win.floating then hl.dispatch(hl.dsp.window.float({ action = 'set', window = win })) end
+      hl.dispatch(hl.dsp.window.center({ window = win }))
+      return
     end
 
     if win.floating then

@@ -133,6 +133,34 @@ hl.bind(modkey .. ' + mouse_up', hl.dsp.focus({ workspace = 'e-1' }))
 hl.bind(modkey .. ' + mouse:272', hl.dsp.window.drag(), { mouse = true })
 hl.bind(modkey .. ' + mouse:273', hl.dsp.window.resize(), { mouse = true })
 
+-- Toggle holding down both Left and Right Mouse Button via thumb button 275
+local mouse_lock_active = false
+local function set_mouse_lock(active)
+  if mouse_lock_active == active then return end
+  mouse_lock_active = active
+
+  -- Hold LMB and RMB together, so both arrive as held-down buttons
+  for _, button in ipairs({ 'mouse:272', 'mouse:273' }) do
+    hl.dispatch(hl.dsp.send_key_state({
+      mods = '',
+      key = button,
+      state = active and 'down' or 'up',
+    }))
+  end
+end
+
+hl.bind(
+  'ALT + mouse:275',
+  function() set_mouse_lock(not mouse_lock_active) end,
+  { desc = 'Toggle hold Left + Right Mouse Button', dont_inhibit = true }
+)
+
+-- Release mouse lock if window focus changes (prevents stuck LMB+RMB on Alt-Tab/close)
+hl.on('window.active', function() set_mouse_lock(false) end)
+hl.on('window.close', function()
+  if not hl.get_active_window() then set_mouse_lock(false) end
+end)
+
 hl.bind(
   modkey .. ' + equal',
   Utils.layout.match({

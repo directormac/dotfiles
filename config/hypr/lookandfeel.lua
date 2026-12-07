@@ -50,8 +50,8 @@ hl.config({
       respect_gaps = true,
       border_overlap = false,
     },
-    -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
-    allow_tearing = true,
+    -- Managed dynamically by gaming.lua for `tearing`-tagged windows
+    allow_tearing = false,
 
     layout = 'dwindle',
   },

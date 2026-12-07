@@ -1,52 +1,182 @@
--- Gaming configuration for Hyprland
--- Window rules, Steam & Proton optimizations, gamemode auto-switching,
--- and gamemode submap keybindings (positioning, float/tile, screenshots, recording).
+-- Gaming module for Hyprland
+-- Auto-tags game windows (`game` / `tearing`), applies fullscreen optimizations,
+-- loads persistent DMS override rules, toggles tearing/VRR & DMS power/DND hooks,
+-- and keeps Steam, Wine launcher, and AION2 DPS meter window rules together.
 
-local Utils = require('utils')
-local modkey = cfg.modkey or 'SUPER'
+local dataHome = os.getenv('XDG_DATA_HOME')
+if not dataHome or dataHome == '' then dataHome = os.getenv('HOME') .. '/.local/share' end
 
---------------------------------------------------------------------------------
--- 1. GAME WINDOW RULES
---------------------------------------------------------------------------------
+local overridesFile = dataHome .. '/hyprland/game-overrides.tsv'
 
--- Gamescope micro-compositor
+local function notifyGaming(title, body)
+  local safeTitle = title:gsub("'", "'\\''")
+  local safeBody = body:gsub("'", "'\\''")
+  hl.exec_cmd(
+    string.format(
+      "sh -c 'if command -v dms >/dev/null 2>&1; then dms ipc call toast infoWith '''%s''' '''%s''' \"\" gaming; elif command -v notify-send >/dev/null 2>&1; then notify-send '''%s''' '''%s'''; fi'",
+      safeTitle,
+      safeBody,
+      safeTitle,
+      safeBody
+    )
+  )
+end
+
+------------------------------
+---- GAME WINDOW TAGGING -----
+------------------------------
+
+hl.window_rule({
+  name = 'proton-game-tag',
+  match = {
+    xdg_tag = 'proton-game',
+  },
+  tag = '+game',
+})
+
+hl.window_rule({
+  name = 'steam-apps-tag',
+  match = {
+    initial_class = 'steam_app_.*',
+  },
+  tag = '+game',
+})
+
+hl.window_rule({
+  name = 'gamescope-tag',
+  match = {
+    class = '^gamescope$',
+  },
+  tag = '+game',
+})
+
+hl.window_rule({
+  name = 'minecraft-tag',
+  match = {
+    class = 'Minecraft.*',
+  },
+  tag = '+game',
+})
+
+hl.window_rule({
+  name = 'native-and-emu-games-tag',
+  match = {
+    class = '(?i)^(cs2|dota2|hl2_linux|osu!|ryujinx|yuzu|rpcs3|dolphin-emu|retroarch|sober|aion.*)$',
+  },
+  tag = '+game',
+})
+
+------------------------------
+---- SHARED GAME RULES -------
+------------------------------
+
+-- Fullscreen optimizations applied to `game` and `tearing` tagged windows
+local gameRules = {
+  border_size = 0,
+  rounding = 0,
+  decorate = false,
+  force_rgbx = true,
+  sync_fullscreen = true,
+  no_anim = true,
+  no_blur = true,
+  no_dim = true,
+  no_max_size = true,
+  no_shadow = true,
+  no_glow = true,
+  no_wobble = true,
+  persistent_size = true,
+  opaque = true,
+  fullscreen_state = '2 2',
+  no_shortcuts_inhibit = false,
+}
+
+-- Tearing = everything above + immediate frame presentation
+local tearingExtras = {
+  immediate = true,
+}
+
+local function applyGameRules(tag, extras)
+  local rule = {
+    name = tag .. '-games',
+    match = { tag = tag, fullscreen = true },
+  }
+
+  for key, value in pairs(gameRules) do
+    rule[key] = value
+  end
+
+  for key, value in pairs(extras or {}) do
+    rule[key] = value
+  end
+
+  hl.window_rule(rule)
+
+  -- Non-fullscreen/windowed game defaults (stays on whichever workspace it was launched on)
+  hl.window_rule({
+    name = tag .. '-game-windows',
+    match = { tag = tag },
+    content = 'game',
+    center = true,
+    idle_inhibit = 'always',
+    no_shortcuts_inhibit = false,
+  })
+end
+
+applyGameRules('game')
+applyGameRules('tearing', tearingExtras)
+
+-- Gamescope micro-compositor always runs fullscreen with immediate presentation
 hl.window_rule({
   name = 'gamescope-instance',
   match = { class = '^gamescope$' },
   fullscreen = true,
-  immediate = true, -- Allow tearing for minimum input latency / direct scanout
-  no_shortcuts_inhibit = false, -- Allow gamescope to capture and handle shortcut inhibition
-  idle_inhibit = 'always', -- Inhibit display sleep while in-game
+  immediate = true,
 })
 
--- Steam Proton, Wine, and native Linux games
-hl.window_rule({
-  name = 'steam-proton-and-native-games',
-  match = {
-    class = '(?i)^(steam_app_.*|cs2|dota2|hl2_linux|osu!|ryujinx|yuzu|rpcs3|dolphin-emu|retroarch|sober|aion.*)$',
-  },
-  immediate = true, -- Allow tearing / direct scanout when fullscreen
-  no_shortcuts_inhibit = false, -- Allow SDL/Proton/XWayland pointer & shortcut grabs
-  idle_inhibit = 'fullscreen', -- Only inhibit idle when actually fullscreen (not on launchers)
-})
+------------------------------------------
+---- LAUNCHERS, STEAM & GAME OVERLAYS ----
+------------------------------------------
 
--- AION2 DPS meter overlay: keep it floating, pinned across workspaces, and
--- frameless/unblurred so the transparent meter isn't tiled or framed.
--- The class is lowercase on the native Wayland backend but "A2tools-dps-meter"
--- when launched with GDK_BACKEND=x11 (needed for WebKitGTK 2.54 to render),
--- so match case-insensitively.
+-- AION2 DPS meter overlay: keep the meter HUD floating, pinned, and frameless.
 -- Note: on Wayland an app cannot draw over a *truly* fullscreen game — run AION2
--- borderless/windowed (Super+F in gamemode) for the meter to be visible.
+-- maximized/borderless (Super+F) or windowed for the meter to be visible.
 hl.window_rule({
-  name = 'aion-dps-meter',
+  name = 'aion-dps-meter-overlay',
   match = {
-    class = '(?i)^(a2tools%-dps%-meter)$',
+    class = '(?i)^(a2tools-dps-meter|com\\.a2tools\\.dps-meter)$',
+    title = '^A2Tools DPS Meter$',
   },
   float = true,
   pin = true,
-  center = true,
   no_blur = true,
+  no_shadow = true,
   border_size = 0,
+})
+
+-- AION2 DPS meter plugin HUD widgets (titled "<Plugin> · <widget>"):
+-- float, pin, and render frameless like the main overlay.
+hl.window_rule({
+  name = 'aion-dps-meter-widgets',
+  match = {
+    class = '(?i)^(a2tools-dps-meter|com\\.a2tools\\.dps-meter)$',
+    title = '.* · .*',
+  },
+  float = true,
+  pin = true,
+  no_blur = true,
+  no_shadow = true,
+  border_size = 0,
+})
+
+-- AION2 DPS meter secondary windows (Settings, History, Details, Plugins dock):
+-- float without pinning over games or forcing center (the app restores placement).
+hl.window_rule({
+  name = 'aion-dps-meter-dialogs',
+  match = {
+    class = '(?i)^(a2tools-dps-meter|com\\.a2tools\\.dps-meter)$',
+    title = 'negative:(^A2Tools DPS Meter$|.* · .*)',
+  },
+  float = true,
 })
 
 -- Float and center Wine/Proton installers, setup wizards, launchers, and utilities
@@ -71,7 +201,7 @@ hl.window_rule({
 })
 
 -- Steam secondary windows (Sign in, Friends List, Settings, Chat, etc.)
--- launch floating with natural size and placement (not 50% width/height, not forced center)
+-- launch floating with natural size and placement
 hl.window_rule({
   name = 'steam-secondary-floating',
   match = {
@@ -106,358 +236,187 @@ hl.on('window.open', function(w)
   end)
 end)
 
---------------------------------------------------------------------------------
--- 2. GAMEMODE AUTO-DETECTION & STATE
---------------------------------------------------------------------------------
+------------------------------
+---- GAME OVERRIDES MENU -----
+------------------------------
 
-local is_gamemode_active = false
-local is_manual_gamemode = false
+local function escapeRegex(s) return (s:gsub('[%^%$%(%)%.%[%]%*%+%?%-{}|\\]', '\\%0')) end
 
-local ignored_helper_patterns = {
-  'setup',
-  'install',
-  'unins',
-  'autorun',
-  'redist',
-  'vcredist',
-  'dxsetup',
-  'fitgirl',
-  'dodi',
-  'launcher',
-  'updater',
-  'patcher',
-  'splash',
-  'bootstrapper',
-  'crash',
-  'crs%-handler',
-  'bugreport',
-  'easyanticheat',
-  'battleye',
-  'winecfg',
-  'explorer%.exe',
-  'regedit',
-  'control%.exe',
-  'cmd%.exe',
-  'taskmgr',
-  'winedbg',
-  'winetricks',
-  'protontricks',
-}
+local function loadOverrides()
+  local f = io.open(overridesFile, 'r')
+  if not f then return end
 
-local known_games = {
-  ['cs2'] = true,
-  ['dota2'] = true,
-  ['hl2_linux'] = true,
-  ['osu!'] = true,
-  ['ryujinx'] = true,
-  ['yuzu'] = true,
-  ['rpcs3'] = true,
-  ['dolphin-emu'] = true,
-  ['retroarch'] = true,
-  ['sober'] = true,
-  ['wow.exe'] = true,
-  ['wowclassic.exe'] = true,
-  ['aion.bin'] = true,
-  ['aion.exe'] = true,
-  ['aionclassic.exe'] = true,
-  ['aion2.exe'] = true,
-  ['aion'] = true,
-  ['aion2'] = true,
-  ['aion 2'] = true,
-}
+  for line in f:lines() do
+    local class, flags = line:match('^(.-)\t(.*)$')
 
-local function is_ignored_helper(win)
-  local c = (win.class or ''):lower()
-  local ic = (win.initial_class or ''):lower()
-  local t = (win.title or ''):lower()
-  local it = (win.initial_title or ''):lower()
+    if class and class ~= '' then
+      local match = { class = '^' .. escapeRegex(class) .. '$' }
 
-  for _, pat in ipairs(ignored_helper_patterns) do
-    if c:match(pat) or ic:match(pat) or t:match(pat) or it:match(pat) then return true end
-  end
-  return false
-end
-
-local function is_fullscreen_game(win)
-  if not win or not win.class or win.class == '' then return false end
-  local c = win.class:lower()
-  local t = (win.title or ''):lower()
-
-  -- Gamescope is always a fullscreen game micro-compositor
-  if c == 'gamescope' then return true end
-
-  -- Never isolate bindings for non-fullscreen windows (splash screens, launchers, installers, floating dialogs)
-  if (win.fullscreen or 0) == 0 then return false end
-
-  -- Never isolate bindings for installers, launchers, crash handlers, or Wine utilities even if maximized
-  if is_ignored_helper(win) then return false end
-
-  -- Steam Proton games (class is always "steam_app_<appid>")
-  if c:match('^steam_app_') then return true end
-
-  -- Known standalone native games & emulators
-  if known_games[c] then return true end
-
-  -- Fullscreen Windows executables via Wine / Proton / Bottles / Lutris / Heroic
-  if c:match('%.exe$') or t:match('%.exe$') then return true end
-
-  return false
-end
-
--- Forward declaration of set_mouse_lock
-local set_mouse_lock
-
-local function set_gamemode(enabled, manual_toggle)
-  if manual_toggle then is_manual_gamemode = enabled end
-  if enabled and not is_gamemode_active then
-    is_gamemode_active = true
-    hl.dispatch(hl.dsp.submap('gamemode'))
-    -- Lock mouse/monitor focus so cursor brushing the edge of a second monitor
-    -- or background window activation doesn't steal focus and drop Wine's ClipCursor grab
-    hl.config({
-      input = {
-        follow_mouse = 0,
-      },
-      misc = {
-        mouse_move_focuses_monitor = false,
-        focus_on_activate = false,
-      },
-    })
-    hl.exec_cmd('dms ipc call notifications enableDoNotDisturbIndefinitely')
-    if manual_toggle then
-      hl.exec_cmd("hyprctl notify 5 2000 'rgb(a6e3a1)' 'GameMode: bindings & cursor focus isolated'")
-    end
-  elseif not enabled and is_gamemode_active then
-    is_gamemode_active = false
-    is_manual_gamemode = false
-    if set_mouse_lock then set_mouse_lock(false) end
-    hl.dispatch(hl.dsp.submap('reset'))
-    hl.config({
-      input = {
-        follow_mouse = 1,
-      },
-      misc = {
-        mouse_move_focuses_monitor = true,
-        focus_on_activate = true,
-      },
-    })
-    hl.exec_cmd('dms ipc call notifications disableDoNotDisturb')
-    if manual_toggle then hl.exec_cmd("hyprctl notify 1 2000 'rgb(cba6f7)' 'GameMode: normal bindings restored'") end
-  end
-end
-
-cfg.gamemode = {
-  set = set_gamemode,
-}
-
-local function evaluate_gamemode()
-  local win = hl.get_active_window()
-  if is_fullscreen_game(win) then
-    set_gamemode(true, false)
-  elseif not is_manual_gamemode then
-    set_gamemode(false, false)
-  end
-end
-
-hl.on('window.active', function() evaluate_gamemode() end)
-hl.on('window.fullscreen', function() evaluate_gamemode() end)
-hl.on('window.close', function() evaluate_gamemode() end)
-
---------------------------------------------------------------------------------
--- 3. MOUSE BUTTON LOCK (LMB + RMB TOGGLE)
---------------------------------------------------------------------------------
-
-local mouse_lock_active = false
-set_mouse_lock = function(active)
-  if mouse_lock_active == active then return end
-  mouse_lock_active = active
-
-  -- Hold LMB and RMB together, so both arrive as held-down buttons
-  for _, button in ipairs({ 'mouse:272', 'mouse:273' }) do
-    hl.dispatch(hl.dsp.send_key_state({
-      mods = '',
-      key = button,
-      state = active and 'down' or 'up',
-    }))
-  end
-end
-cfg.gamemode_set_mouse_lock = set_mouse_lock
-
---------------------------------------------------------------------------------
--- 4. GAMEMODE BINDINGS & SUBMAP
---------------------------------------------------------------------------------
-
--- Toggle Gamemode / Passthrough manually from desktop
-hl.bind(modkey .. ' + F1', function()
-  if cfg.gamemode then
-    cfg.gamemode.set(true, true)
-  else
-    hl.dispatch(hl.dsp.submap('gamemode'))
-  end
-end, { desc = 'Enter gamemode (disable Hyprland bindings)', dont_inhibit = true })
-
-hl.define_submap('gamemode', function()
-  -- Hold Super key to escape gamemode
-  for _, super_key in ipairs({ 'Super_L', 'Super_R' }) do
-    hl.bind(super_key, function()
-      set_mouse_lock(false)
-      if cfg.gamemode then
-        cfg.gamemode.set(false, true)
-      else
-        hl.dispatch(hl.dsp.submap('reset'))
+      for flag in flags:gmatch('[^,]+') do
+        if flag == 'game' or flag == 'tearing' then
+          hl.window_rule({
+            name = class .. '-override-' .. flag,
+            match = match,
+            tag = '+' .. flag,
+          })
+        elseif flag == 'no_vrr' then
+          hl.window_rule({
+            name = class .. '-override-no_vrr',
+            match = match,
+            no_vrr = true,
+          })
+        end
       end
-    end, { desc = 'Exit gamemode (hold Super)', long_press = true, dont_inhibit = true })
+    end
   end
 
-  -- Escape hatch: modkey + F1 to exit gamemode
-  hl.bind(modkey .. ' + F1', function()
-    set_mouse_lock(false)
-    if cfg.gamemode then
-      cfg.gamemode.set(false, true)
-    else
-      hl.dispatch(hl.dsp.submap('reset'))
+  f:close()
+end
+
+loadOverrides()
+
+-- DMS-backed game override menu for focused window (falls back to window picker if empty)
+hl.bind(modkey .. ' + SHIFT + G', hl.dsp.exec_cmd('game-override-menu'), {
+  desc = 'Game overrides menu (DMS)',
+})
+
+------------------------------
+---- GAME TAG / TRACKING -----
+------------------------------
+
+local GAME_TAGS = { 'game', 'tearing' }
+local TEARING_TAGS = { 'tearing' }
+
+local function hasAnyTag(win, wanted)
+  if not win or not win.tags then return false end
+  for _, tag in ipairs(win.tags) do
+    for _, name in ipairs(wanted) do
+      if tag == name or tag == name .. '*' then return true end
     end
-  end, { desc = 'Exit gamemode', dont_inhibit = true })
+  end
+  return false
+end
 
-  -- Fullscreen & maximized mode toggles
-  hl.bind(
-    modkey .. ' + F',
-    hl.dsp.window.fullscreen({ mode = 'maximized', action = 'toggle' }),
-    { dont_inhibit = true }
-  )
-  hl.bind(
-    modkey .. ' + SHIFT + F',
-    hl.dsp.window.fullscreen({ mode = 'fullscreen', action = 'toggle' }),
-    { dont_inhibit = true }
-  )
-  hl.bind(modkey .. ' + CTRL + F', function()
-    local win = hl.get_active_window()
-    if not win then return end
-    if win.fullscreen_client == 2 then
-      hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0 }))
-    else
-      hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 2 }))
+-- Calls setActive(true) when the first matching window appears and
+-- setActive(false) when the last one closes. Also rebuilds after a reload.
+local function trackTaggedWindows(tags, setActive)
+  local tracked, active = {}, false
+
+  local function update()
+    local now = next(tracked) ~= nil
+    if now ~= active then
+      active = now
+      setActive(now)
     end
-  end, { desc = 'Toggle tiled fullscreen', dont_inhibit = true })
+  end
 
-  hl.bind(modkey .. ' + SHIFT + Q', hl.dsp.window.close(), { dont_inhibit = true })
+  hl.on('window.open', function(win)
+    if hasAnyTag(win, tags) then
+      tracked[win.address] = true
+      update()
+    end
+  end)
 
-  -- Window positioning & floating adjustments (un-fullscreens if needed, floats & centers or tiles)
-  hl.bind(
-    modkey .. ' + SHIFT + Space',
-    Utils.window.toggle_float(),
-    { desc = 'Toggle float/tile (center when floated)', dont_inhibit = true }
-  )
-  hl.bind(modkey .. ' + C', hl.dsp.window.center(), { desc = 'Center window', dont_inhibit = true })
-  hl.bind(
-    modkey .. ' + ALT + R',
-    Utils.window.cycle_resolution(),
-    { desc = 'Cycle resolution presets', dont_inhibit = true }
-  )
-  hl.bind(modkey .. ' + ALT + P', hl.dsp.window.pin(), { desc = 'Pin floating companion window', dont_inhibit = true })
-  hl.bind(modkey .. ' + mouse:272', hl.dsp.window.drag(), { mouse = true, dont_inhibit = true })
-  hl.bind(modkey .. ' + mouse:273', hl.dsp.window.resize(), { mouse = true, dont_inhibit = true })
+  hl.on('window.close', function(win)
+    if tracked[win.address] then
+      tracked[win.address] = nil
+      update()
+    end
+  end)
 
-  -- Keyboard window resizing in gamemode
-  hl.bind(
-    modkey .. ' + equal',
-    Utils.window.resize({ x = '5%', y = 0, relative = true }),
-    { repeating = true, dont_inhibit = true }
-  )
-  hl.bind(
-    modkey .. ' + minus',
-    Utils.window.resize({ x = '-5%', y = 0, relative = true }),
-    { repeating = true, dont_inhibit = true }
-  )
-  hl.bind(
-    modkey .. ' + SHIFT + equal',
-    Utils.window.resize({ x = 0, y = '5%', relative = true }),
-    { repeating = true, dont_inhibit = true }
-  )
-  hl.bind(
-    modkey .. ' + SHIFT + minus',
-    Utils.window.resize({ x = 0, y = '-5%', relative = true }),
-    { repeating = true, dont_inhibit = true }
-  )
+  for _, win in ipairs(hl.get_windows()) do
+    if hasAnyTag(win, tags) then tracked[win.address] = true end
+  end
+  update()
+end
 
-  -- Screenshots & Screen Recording inside gamemode
-  hl.bind(
-    'Print',
-    hl.dsp.exec_cmd('dms screenshot full && hyprctl notify 1 1500 "rgb(a6e3a1)" "Screenshot Captured"'),
-    { desc = 'Instant game screenshot to clipboard + file', dont_inhibit = true }
-  )
-  hl.bind(
-    'CTRL + Print',
-    hl.dsp.exec_cmd('dms ipc call quickCapture screenshot region copy'),
-    { desc = 'Screenshot region to clipboard', dont_inhibit = true }
-  )
-  hl.bind(
-    'ALT + Print',
-    hl.dsp.exec_cmd('dms screenshot window && hyprctl notify 1 1500 "rgb(a6e3a1)" "Game Window Captured"'),
-    { desc = 'Screenshot active window to clipboard + file', dont_inhibit = true }
-  )
-  hl.bind(
-    'SHIFT + Print',
-    hl.dsp.exec_cmd('dms ipc call quickCapture screenshot region edit'),
-    { desc = 'Screenshot region to editor', dont_inhibit = true }
-  )
-  hl.bind(
-    modkey .. ' + Print',
-    hl.dsp.exec_cmd('dms ipc call quickCapture menu'),
-    { desc = 'DMS Quick Capture Menu', dont_inhibit = true }
-  )
-  hl.bind(
-    modkey .. ' + SHIFT + C',
-    hl.dsp.exec_cmd('dms ipc call quickCapture menu'),
-    { desc = 'DMS Quick Capture Menu', dont_inhibit = true }
-  )
-  hl.bind(
-    modkey .. ' + ALT + Print',
-    hl.dsp.exec_cmd(
-      'sh -c \'if dms ipc call quickCapture recordStatus | grep -Fq \'"isRecording":true\'; then dms ipc call quickCapture recordStop && hyprctl notify 1 2000 "rgb(f38ba8)" "Screen Recording Stopped"; else dms ipc call quickCapture recordToggle full && hyprctl notify 1 2000 "rgb(a6e3a1)" "Screen Recording Started"; fi\''
-    ),
-    { desc = 'Toggle screen recording', dont_inhibit = true }
-  )
+----------------------------
+---- GAME TEARING HOOK -----
+----------------------------
 
-  -- Toggle holding down both Left and Right Mouse Button via thumb button 275
-  hl.bind(
-    'ALT + mouse:275',
-    function() set_mouse_lock(not mouse_lock_active) end,
-    { desc = 'Toggle hold Left + Right Mouse Button', dont_inhibit = true }
-  )
+local tearingEnabled = false
+local stateFile = '/tmp/hypr-tearing-state'
 
-  -- Window movement in gamemode (tiling left/right, center when floated)
-  local gamemode_move_binds = {
-    { key = 'H', direction = 'left' },
-    { key = 'L', direction = 'right' },
-    { key = 'J', direction = 'down' },
-    { key = 'K', direction = 'up' },
-    { key = 'left', direction = 'left' },
-    { key = 'right', direction = 'right' },
-    { key = 'down', direction = 'down' },
-    { key = 'up', direction = 'up' },
-  }
-  for _, bind in ipairs(gamemode_move_binds) do
-    hl.bind(modkey .. ' + ' .. bind.key, hl.dsp.focus({ direction = bind.direction }), { dont_inhibit = true })
-    hl.bind(
-      modkey .. ' + SHIFT + ' .. bind.key,
-      Utils.window.move(bind.direction),
-      { desc = 'Move window ' .. bind.direction .. ' (center when floated)', dont_inhibit = true }
+local function stateFileExists()
+  local file = io.open(stateFile, 'r')
+  if file then
+    file:close()
+    return true
+  end
+  return false
+end
+
+local function enableTearing()
+  if tearingEnabled then return end
+
+  local wasAlreadyEnabled = stateFileExists()
+
+  hl.config({
+    general = { allow_tearing = true },
+    misc = { vrr = 0 },
+    render = { direct_scanout = 0 },
+  })
+
+  local f = io.open(stateFile, 'w')
+  if f then f:close() end
+
+  if not wasAlreadyEnabled then notifyGaming('Gaming Mode', 'Tearing Enabled // VRR Disabled') end
+
+  tearingEnabled = true
+end
+
+local function disableTearing()
+  if not tearingEnabled then return end
+
+  hl.config({
+    general = { allow_tearing = false },
+    misc = { vrr = 3 },
+    render = { direct_scanout = 2 },
+  })
+
+  os.remove(stateFile)
+  notifyGaming('Gaming Mode', 'Tearing Disabled // VRR Enabled')
+
+  tearingEnabled = false
+end
+
+trackTaggedWindows(TEARING_TAGS, function(on)
+  if on then
+    enableTearing()
+  else
+    disableTearing()
+  end
+end)
+
+-------------------------------------
+---- GAME PERFORMANCE & DND HOOK ----
+-------------------------------------
+
+local gamePerfEnabled = false
+
+local function setGamePerf(enabled)
+  if enabled == gamePerfEnabled then return end
+  gamePerfEnabled = enabled
+
+  if enabled then
+    hl.exec_cmd(
+      "sh -c 'if command -v dms >/dev/null 2>&1; then dms ipc call powerprofile set performance; dms ipc call notifications enableDoNotDisturbIndefinitely; dms ipc call inhibit enable; else command -v powerprofilesctl >/dev/null 2>&1 && powerprofilesctl set performance; command -v noctalia >/dev/null 2>&1 && noctalia msg notification-dnd-set on; fi'"
+    )
+  else
+    hl.exec_cmd(
+      "sh -c 'if command -v dms >/dev/null 2>&1; then dms ipc call powerprofile set balanced; dms ipc call notifications disableDoNotDisturb; dms ipc call inhibit disable; else command -v powerprofilesctl >/dev/null 2>&1 && powerprofilesctl set balanced; command -v noctalia >/dev/null 2>&1 && noctalia msg notification-dnd-set off; fi'"
     )
   end
+end
 
-  -- Workspaces in gamemode:
-  -- Switch workspaces with modkey + [0-9]
-  -- Move active window to a workspace with modkey + SHIFT + [0-9]
-  for i = 1, 10 do
-    local key = i % 10 -- 10 maps to key 0
-    hl.bind(modkey .. ' + ' .. key, hl.dsp.focus({ workspace = i }), {
-      desc = 'Move to workspace ' .. key,
-      dont_inhibit = true,
-    })
-    hl.bind(modkey .. ' + SHIFT + ' .. key, hl.dsp.window.move({ workspace = i }), {
-      desc = 'Move window to workspace ' .. key,
-      dont_inhibit = true,
-    })
-  end
+trackTaggedWindows(GAME_TAGS, setGamePerf)
+
+--------------------------------------
+---- FLOATING FULLSCREEN CASE FIX ----
+--------------------------------------
+
+hl.on('window.fullscreen', function(w)
+  if w == nil or not w.floating or w.fullscreen == 0 then return end
+  if not hasAnyTag(w, GAME_TAGS) then return end
+  hl.dispatch(hl.dsp.window.float({ window = w, action = 'unset' }))
 end)
