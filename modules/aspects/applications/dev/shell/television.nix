@@ -320,7 +320,7 @@
           except Exception:
               pass
 
-          order = ["hyprland", "yazi", "neovim", "tmux", "ghostty", "kitty", "zsh", "herdr", "vim"]
+          order = ["hyprland", "yazi", "neovim", "tmux", "ghostty", "kitty", "zsh", "herdr", "vim", "mangohud"]
           providers = []
           for p in order:
               if p in available or (cheatsheets_dir / f"{p}.json").exists() or p == "hyprland":
@@ -535,7 +535,7 @@
           from pathlib import Path
 
           cheatsheets_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / ".config/dms/cheatsheets"
-          order = ["hyprland", "yazi", "neovim", "tmux", "ghostty", "kitty", "zsh", "herdr", "vim"]
+          order = ["hyprland", "yazi", "neovim", "tmux", "ghostty", "kitty", "zsh", "herdr", "vim", "mangohud"]
 
           for p in order:
               data = None

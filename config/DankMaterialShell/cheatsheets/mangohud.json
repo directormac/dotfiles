@@ -1,0 +1,52 @@
+{
+  "title": "MangoHud Keybinds",
+  "provider": "mangohud",
+  "binds": {
+    "Overlay Controls": [
+      {
+        "key": "Right Shift + F10",
+        "desc": "Toggle HUD visibility (hide / show overlay)",
+        "subcat": "HUD"
+      },
+      {
+        "key": "Right Alt + F10",
+        "desc": "Cycle HUD layout presets",
+        "subcat": "HUD"
+      },
+      {
+        "key": "Left Shift + F10",
+        "desc": "Cycle HUD screen position",
+        "subcat": "HUD"
+      },
+      {
+        "key": "Right Ctrl + F10",
+        "desc": "Cycle FPS limit (0 / 60 / 144 / 165 / 240)",
+        "subcat": "Performance"
+      }
+    ],
+    "Metrics & Logging": [
+      {
+        "key": "Right Shift + F9",
+        "desc": "Reset FPS metrics (min / max / 1% low)",
+        "subcat": "Metrics"
+      },
+      {
+        "key": "Left Shift + F2",
+        "desc": "Toggle benchmark logging",
+        "subcat": "Logging"
+      },
+      {
+        "key": "Left Shift + F3",
+        "desc": "Upload benchmark log file",
+        "subcat": "Logging"
+      }
+    ],
+    "Configuration": [
+      {
+        "key": "Left Shift + F4",
+        "desc": "Hot-reload MangoHud.conf without restarting game",
+        "subcat": "Config"
+      }
+    ]
+  }
+}

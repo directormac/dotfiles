@@ -6,6 +6,13 @@
         enable = true;
 
         settings = {
+          blacklist = [
+            "steamwebhelper"
+            "genus_helper"
+            "a2tools-dps-meter"
+            "mpv"
+          ];
+
           core_load = false;
           cpu_mhz = true;
           cpu_power = true;
@@ -34,20 +41,25 @@
           gpu_stats = true;
           gpu_temp = true;
           gpu_text = "GPU";
-          no_display = false;
+          # Start hidden; toggle visibility on demand with Shift_R+F10
+          no_display = true;
           present_mode = true;
           ram = true;
           show_fps_limit = true;
           # GPU
           throttling_status = true;
-          toggle_fps_limit = "Shift_R+F10";
           # Keybinds
-          toggle_hud = "Shift_R+F11";
+          toggle_fps_limit = "Control_R+F10";
+          toggle_hud = "Shift_R+F10";
+          toggle_hud_position = "Shift_L+F10";
+          toggle_preset = "Alt_R+F10";
           vram = true;
           vsync = 2;
         };
 
-        enableSessionWide = true;
+        # Never inject globally into non-game Vulkan/OpenGL windows (e.g. genus_helper);
+        # rely on explicit `mangohud <cmd>` or per-launcher toggles (Steam sets MANGOHUD=1).
+        enableSessionWide = false;
 
         settingsPerApplication = {
           mpv = {
