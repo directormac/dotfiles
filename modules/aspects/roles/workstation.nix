@@ -34,6 +34,7 @@
       applications.terminals.kitty
       applications.terminals.foot
       applications.terminals.herdr
+      applications.terminals.rex-rune
 
       # Wayland Utilities
       applications.wayland.wl-kbptr

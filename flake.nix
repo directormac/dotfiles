@@ -180,6 +180,16 @@
     pedantix.url = "github:swarsel/pedantix";
     pkgs-by-name-for-flake-parts.url = "github:drupol/pkgs-by-name-for-flake-parts";
 
+    rex = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
+    };
+
+    rex-rune = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:shuv1337/rex-rune";
+    };
+
     rust-overlay = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:oxalica/rust-overlay";

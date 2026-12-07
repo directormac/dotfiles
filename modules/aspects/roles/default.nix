@@ -29,6 +29,7 @@
       # Multiplexers & Remote Machine Session Management
       applications.dev.mux.tmux
       applications.dev.mux.herdr
+      applications.dev.mux.rex
       applications.dev.mux.sesh
       applications.dev.mux.sessions
       applications.dev.mux.workmux
