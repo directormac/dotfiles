@@ -149,9 +149,20 @@
       else
         prev.mermaid-cli;
 
+    # Upstream flake.nix still references deprecated stdenv.isLinux / stdenv.isDarwin;
+    # override buildInputs using stdenv.hostPlatform.* so those thunks stay unevaluated.
     mermaid-rs-renderer =
       if inputs ? mermaid-rs-renderer then
-        inputs.mermaid-rs-renderer.packages.${final.stdenv.hostPlatform.system}.default
+        inputs.mermaid-rs-renderer.packages.${final.stdenv.hostPlatform.system}.default.overrideAttrs (_: {
+          buildInputs =
+            final.lib.optionals final.stdenv.hostPlatform.isLinux [
+              final.fontconfig
+              final.freetype
+            ]
+            ++ final.lib.optionals final.stdenv.hostPlatform.isDarwin [
+              final.libiconv
+            ];
+        })
       else
         prev.mermaid-cli;
 
@@ -211,6 +222,11 @@
       }
     );
 
+    # television 0.15.9 in nixpkgs-unstable fails postInstall looking for a
+    # moved `tv.1` manpage; fall back to nixpkgs-stable's pre-built television
+    # in the shared overlay so both NixOS and perSystem packages (e.g. nix-generations)
+    # pick it up.
+    television = final.stable.television or prev.television;
     zsh-histdb-src = inputs.zsh-histdb-src or null;
   };
 

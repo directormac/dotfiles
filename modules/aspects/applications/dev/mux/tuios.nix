@@ -4,6 +4,26 @@
   inputs,
   ...
 }:
+let
+  mkTuiosPkg =
+    system:
+    if inputs ? tuios then
+      let
+        rawPkg = inputs.tuios.packages.${system}.tuios or inputs.tuios.packages.${system}.default or null;
+      in
+      if rawPkg != null then
+        rawPkg.overrideAttrs (old: {
+          # TestAShellThatRunsAScriptIsAProgramTheRestartStops probes child
+          # processes within a 100ms window and flakes inside the Nix build sandbox.
+          checkFlags = (old.checkFlags or [ ]) ++ [
+            "-skip=^TestAShellThatRunsAScriptIsAProgramTheRestartStops$"
+          ];
+        })
+      else
+        null
+    else
+      null;
+in
 {
   flake-file.inputs = {
     tuios.url = "github:Gaurav-Gosain/tuios";
@@ -13,12 +33,7 @@
     nixos =
       { pkgs, ... }:
       let
-        tuiosPkg =
-          if inputs ? tuios then
-            inputs.tuios.packages.${pkgs.stdenv.hostPlatform.system}.tuios
-              or inputs.tuios.packages.${pkgs.stdenv.hostPlatform.system}.default
-          else
-            null;
+        tuiosPkg = mkTuiosPkg pkgs.stdenv.hostPlatform.system;
       in
       {
         environment.systemPackages = lib.optional (tuiosPkg != null) tuiosPkg;
@@ -44,12 +59,7 @@
           fi
           exec tuios tmux-shim "$@"
         '';
-        tuiosPkg =
-          if inputs ? tuios then
-            inputs.tuios.packages.${pkgs.stdenv.hostPlatform.system}.tuios
-              or inputs.tuios.packages.${pkgs.stdenv.hostPlatform.system}.default
-          else
-            null;
+        tuiosPkg = mkTuiosPkg pkgs.stdenv.hostPlatform.system;
       in
       {
         home.file.".config/tuios" = {

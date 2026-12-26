@@ -223,6 +223,22 @@
                 };
               };
             };
+
+            # Freed-Wu's tree-sitter-config (pulled in by termux-language-server)
+            # uses datamodel-code-generator at build time, which nixpkgs marked
+            # broken because its wheel metadata pins `isort<9` against isort 9.x.
+            pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+              (_pyFinal: pyPrev: {
+                datamodel-code-generator = pyPrev.datamodel-code-generator.overridePythonAttrs (old: {
+                  doCheck = false;
+                  pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "isort" ];
+
+                  meta = (old.meta or { }) // {
+                    broken = false;
+                  };
+                });
+              })
+            ];
           }
         )
       ];

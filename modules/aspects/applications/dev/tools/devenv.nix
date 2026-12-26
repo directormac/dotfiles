@@ -1,5 +1,10 @@
 # Devenv
 {
+  lib,
+  inputs,
+  ...
+}:
+{
   flake-file = {
 
     inputs = {
@@ -55,5 +60,17 @@
     cacheHome.directories = [
       ".local/share/devenv"
     ];
+
+    # Use devenv's upstream flake package (pre-built on devenv.cachix.org) so
+    # nixpkgs-unstable libgit2 bumps don't break nixpkgs' nix-fetchers build.
+    nixpkgs-overlays =
+      _:
+      lib.optionals (inputs ? devenv) [
+        (final: prev: {
+          devenv =
+            inputs.devenv.packages.${final.stdenv.hostPlatform.system}.devenv
+              or inputs.devenv.packages.${final.stdenv.hostPlatform.system}.default or prev.devenv;
+        })
+      ];
   };
 }

@@ -1,4 +1,5 @@
 # Hardware Steam & Gamepad Udev Rules Aspect
+{ lib, ... }:
 {
   den.aspects.applications.gaming.extra-peripherals = {
     nixos =
@@ -21,6 +22,19 @@
       (_final: prev: {
         linuxPackages_latest = prev.linuxPackages_latest.extend (
           _kfinal: kprev: {
+            # Linux 7.4 removed snd_card_free_on_error(); gip_headset_init_pcm
+            # already uses snd_devm_card_new() for devres-managed cleanup.
+            xone = kprev.xone.overrideAttrs (old: {
+              postPatch =
+                (old.postPatch or "")
+                + lib.optionalString (lib.versionAtLeast kprev.kernel.version "7.4") ''
+                  substituteInPlace driver/headset.c \
+                    --replace-quiet \
+                      'err = snd_card_free_on_error(&client->dev, gip_headset_init_pcm(headset));' \
+                      'err = gip_headset_init_pcm(headset);'
+                '';
+            });
+
             xpad-noone = kprev.xpad-noone.overrideAttrs (old: {
               installFlags = [
                 "-C"

@@ -435,7 +435,9 @@
           plenary-nvim
           persistence-nvim
           vim-startuptime
-          cord-nvim
+          # cord 2.3.29 fails under newer rustc due to `#![deny(warnings)]` on
+          # an unreachable call; use nixpkgs-stable's pre-built cord-nvim.
+          (pkgs.stable.vimPlugins.cord-nvim or cord-nvim)
           obsidian-nvim
           config.nvim-lib.neovimPlugins.wakatime
           config.nvim-lib.neovimPlugins.org-nvim
