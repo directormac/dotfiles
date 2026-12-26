@@ -34,8 +34,6 @@ in
             mode = "0600";
             rekeyFile = repoRoot + "/.secrets/fileserver-smb-secrets.age";
           };
-
-          github_api_key.rekeyFile = repoRoot + "/.secrets/github_api_key.age";
         };
       in
       {
@@ -92,8 +90,6 @@ in
       let
         collectedSecretsHome = lib.foldl' lib.recursiveUpdate { } secretsHome;
         defaultHomeSecrets = {
-          github_api_key.rekeyFile = repoRoot + "/.secrets/github_api_key.age";
-
           private_ssh_key = {
             mode = "0600";
             path = "${config.home.homeDirectory}/.ssh/mac_mkra_dev";

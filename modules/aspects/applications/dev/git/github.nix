@@ -2,25 +2,53 @@
 {
   den.aspects.applications.dev.git.github = {
     homeManager =
-      { pkgs, ... }:
       {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      let
+        syncNixAccessTokens = pkgs.writeShellApplication {
+          name = "gh-nix-access-tokens";
 
-        # Dont expose API keys to env vars
-        # home.sessionVariablesExtra = ''
-        #   if [ -f "${config.age.secrets.github_api_key.path}" ]; then
-        #     export GITHUB_TOKEN="$(cat "${config.age.secrets.github_api_key.path}")"
-        #     export GH_TOKEN="$GITHUB_TOKEN
-        #     export NIX_CONFIG="extra-access-tokens = github.com=$GITHUB_TOKEN''${NIX_CONFIG:+ $NIX_CONFIG}"
-        #     if [ ! -f "${config.home.homeDirectory}/.config/nix/nix.conf" ] || ! grep -q "extra-access-tokens" "${config.home.homeDirectory}/.config/nix/nix.conf" 2>/dev/null; then
-        #       mkdir -p "${config.home.homeDirectory}/.config/nix"
-        #       echo "extra-access-tokens = github.com=$GITHUB_TOKEN" > "${config.home.homeDirectory}/.config/nix/nix.conf"
-        #       chmod 0600 "${config.home.homeDirectory}/.config/nix/nix.conf"
-        #     fi
-        #   fi
-        # '';
+          runtimeInputs = with pkgs; [
+            coreutils
+            gh
+            gnugrep
+          ];
 
+          text = ''
+            runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+            token_file="$runtime_dir/nix-access-tokens.conf"
+            nix_conf_dir="${config.xdg.configHome}/nix"
+            nix_conf="$nix_conf_dir/nix.conf"
+            include_line="!include $token_file"
+
+            mkdir -p "$nix_conf_dir"
+            if [ ! -f "$nix_conf" ] || ! grep -qxF "$include_line" "$nix_conf"; then
+              printf '%s\n' "$include_line" >> "$nix_conf"
+            fi
+
+            if token="$(gh auth token 2>/dev/null)"; then
+              token="$(printf '%s' "$token" | tr -d '[:space:]')"
+            else
+              token=""
+            fi
+
+            if [ -n "$token" ]; then
+              tmp="$(mktemp "$runtime_dir/nix-access-tokens.conf.XXXXXX")"
+              chmod 0600 "$tmp"
+              printf 'extra-access-tokens = github.com=%s\n' "$token" > "$tmp"
+              mv -f "$tmp" "$token_file"
+            else
+              rm -f "$token_file"
+            fi
+          '';
+        };
+      in
+      {
         programs.gh = {
-
           enable = true;
 
           settings = {
@@ -38,9 +66,23 @@
           gitCredentialHelper = {
             enable = true;
           };
-
         };
 
+        systemd.user.services.gh-nix-access-tokens = {
+          Install = {
+            WantedBy = [ "graphical-session.target" ];
+          };
+
+          Service = {
+            ExecStart = lib.getExe syncNixAccessTokens;
+            Type = "oneshot";
+          };
+
+          Unit = {
+            After = [ "graphical-session.target" ];
+            Description = "Sync GitHub CLI keyring token into ephemeral Nix access-tokens config";
+          };
+        };
       };
 
     persistHome.directories = [

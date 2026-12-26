@@ -39,10 +39,6 @@
             use-xdg-base-directories = true;
           };
 
-          extraOptions = lib.mkIf (config ? age && config.age.secrets ? github_api_key) ''
-            !include /run/nix-access-tokens.conf
-          '';
-
           gc = {
             automatic = false;
           };
@@ -69,17 +65,6 @@
               if primaryUser != null then "${primaryUser.home}/.dotfiles" else "/home/artifex/.dotfiles"
             );
         };
-
-        system.activationScripts.nixAccessTokens =
-          lib.mkIf (config ? age && config.age.secrets ? github_api_key)
-            (
-              lib.stringAfter [ "agenixInstall" ] ''
-                if [ -f "${config.age.secrets.github_api_key.path}" ]; then
-                  echo "extra-access-tokens = github.com=$(cat "${config.age.secrets.github_api_key.path}")" > /run/nix-access-tokens.conf
-                  chmod 0444 /run/nix-access-tokens.conf
-                fi
-              ''
-            );
 
         system.autoUpgrade = {
           dates = "02:00";
