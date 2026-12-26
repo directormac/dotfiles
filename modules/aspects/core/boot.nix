@@ -44,6 +44,17 @@
             (host ? hasAspect) && host.hasAspect den.aspects.roles.workstation
           );
         };
+
+        # Upstream systemd-machined.service is D-Bus activatable via
+        # org.freedesktop.machine1 but omits Requires/After=systemd-machined.socket.
+        # During systemd upgrades, D-Bus activation can start the service before
+        # switch-to-configuration starts the socket, causing systemd to refuse
+        # starting systemd-machined.socket ("already active, refusing", exit 4).
+        systemd.services.systemd-machined = {
+          after = [ "systemd-machined.socket" ];
+          overrideStrategy = "asDropin";
+          requires = [ "systemd-machined.socket" ];
+        };
       };
   };
 }
