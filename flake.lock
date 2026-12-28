@@ -2639,11 +2639,11 @@
         "nixpkgs": "nixpkgs_14"
       },
       "locked": {
-        "lastModified": 1798473706,
-        "narHash": "sha256-32Eo1K8NkC9xiHurslulGVbQ2DvH16QkVCUQtbpeSkE=",
+        "lastModified": 1798474399,
+        "narHash": "sha256-2E7gFnv8hqQxE5JUT0h14ey8YbVxA1xmKpx6Gs2soeg=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "1cd7d14f36bf31d45b7dc22746b10fce430d02ea",
+        "rev": "79ec4f454a6c90e864640d366aa47662b7fbbf5e",
         "type": "github"
       },
       "original": {

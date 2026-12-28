@@ -37,11 +37,7 @@
 
             # Privacy & API Key Masking
             obs-composite-blur # Bounding-box and shape blur for credentials/prompts
-            (obs-advanced-masks.overrideAttrs (old: {
-              NIX_CFLAGS_COMPILE =
-                (old.NIX_CFLAGS_COMPILE or "")
-                + " -Wno-error=discarded-qualifiers -Wno-error=incompatible-pointer-types";
-            }))
+            obs-advanced-masks # Customizable shape/image/gradient masks
             obs-freeze-filter # Hotkey-triggered frame freeze while typing secrets
             obs-source-clone # Clone sources to crop & mask without GPU penalty
             obs-shaderfilter # Custom GLSL filters (pixelation, censor mosaics)
@@ -49,9 +45,7 @@
             # Production, Automation & Overlays
             advanced-scene-switcher # Automated scene transitions based on window title/audio
             obs-source-record # Record clean background sources while streaming overlays
-            (obs-move-transition.overrideAttrs (old: {
-              NIX_CFLAGS_COMPILE = (old.NIX_CFLAGS_COMPILE or "") + " -Wno-error=deprecated-declarations";
-            }))
+            obs-move-transition # Smooth animated source movement between scenes
             obs-backgroundremoval # AI virtual green-screen background removal
             obs-browser-transition # Web-based transition stingers
             input-overlay # Real-time keyboard/mouse keystroke overlay
