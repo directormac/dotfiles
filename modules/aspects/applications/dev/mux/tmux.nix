@@ -41,11 +41,12 @@
           (pkgs.local.tmux or pkgs.tmux)
         ]
         ++ lib.optional (pkgs ? local && pkgs.local ? tmuxx) pkgs.local.tmuxx
-        ++ lib.optionals (pkgs ? nur && pkgs.nur ? repos && pkgs.nur.repos ? Freed-Wu) [
-          pkgs.nur.repos.Freed-Wu.tree-sitter-tmux
-          pkgs.nur.repos.Freed-Wu.tmux-language-server
-          pkgs.nur.repos.Freed-Wu.termux-language-server
-        ];
+        ++ lib.optionals (pkgs ? nur && pkgs.nur ? repos && pkgs.nur.repos ? Freed-Wu) (
+          lib.optional (pkgs.nur.repos.Freed-Wu ? tree-sitter-tmux) pkgs.nur.repos.Freed-Wu.tree-sitter-tmux
+          ++ lib.optional (
+            pkgs.nur.repos.Freed-Wu ? tmux-language-server
+          ) pkgs.nur.repos.Freed-Wu.tmux-language-server
+        );
       };
 
     homeManager =
@@ -196,10 +197,9 @@
             baseNur = prev.nur or (inputs.nur.overlays.default final prev).nur;
             freedWu = baseNur.repos.Freed-Wu;
             lsp-tree-sitter = relaxUvBuild freedWu.lsp-tree-sitter;
-            # Freed-Wu's lsp-tree-sitter, tmux-language-server, and
-            # termux-language-server pin `uv_build<0.12` in pyproject.toml,
-            # which fails pypaBuildPhase's build-system check against
-            # nixpkgs' uv-build >= 0.12.
+            # Freed-Wu's lsp-tree-sitter and tmux-language-server pin
+            # `uv_build<0.12` in pyproject.toml, which fails pypaBuildPhase's
+            # build-system check against nixpkgs' uv-build >= 0.12.
             relaxUvBuild =
               pkg:
               pkg.overridePythonAttrs (old: {
@@ -216,11 +216,14 @@
           {
             nur = baseNur // {
               repos = baseNur.repos // {
-                Freed-Wu = freedWu // {
-                  inherit lsp-tree-sitter;
-                  termux-language-server = withPatchedLspTreeSitter freedWu.termux-language-server;
-                  tmux-language-server = withPatchedLspTreeSitter freedWu.tmux-language-server;
-                };
+                Freed-Wu =
+                  freedWu
+                  // {
+                    inherit lsp-tree-sitter;
+                  }
+                  // lib.optionalAttrs (freedWu ? tmux-language-server) {
+                    tmux-language-server = withPatchedLspTreeSitter freedWu.tmux-language-server;
+                  };
               };
             };
 
