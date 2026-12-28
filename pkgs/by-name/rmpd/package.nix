@@ -36,9 +36,9 @@ stdenv.mkDerivation rec {
       rmpd-bin
     else
       fetchurl {
-        hash = "sha256-TqXViYJ6mDilpb+2w+zZLTqq3rjwJFNk85OTCxOI17Q=";
+        hash = "sha256-jaqYHEcarYZY4y4MaHiJPl8rTgca+yR4v9cJjeEg83Q=";
         url = "https://github.com/M0Rf30/rmpd/releases/download/${version}/rmpd-${version}-x86_64-unknown-linux-gnu.tar.gz";
       };
 
-  version = "0.22.3";
+  version = "0.23.0";
 }

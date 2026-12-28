@@ -32,7 +32,7 @@
       applications.dev.mux.rex
       applications.dev.mux.sesh
       applications.dev.mux.sessions
-      applications.dev.mux.workmux
+      # applications.dev.mux.workmux
 
       # Core Editors, Git & Project Environment
       applications.dev.editor.neovim

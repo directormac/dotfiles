@@ -92,7 +92,7 @@ stdenv.mkDerivation rec {
   ];
 
   src = fetchurl {
-    hash = "sha256-NseS6xEuWU1U82pCDjkKOCuj5q+yY0ZmumVhXKDe1q4=";
+    hash = "sha256-N87GRRF5rnTWR3Y3n0ylWOH7A51/Jut2SznuifxZQbQ=";
     url = "https://github.com/taengu/A2Tools-DPS-Meter/releases/download/v${version}/${pname}_${version}_amd64.deb";
   };
 
@@ -102,7 +102,7 @@ stdenv.mkDerivation rec {
     runHook postUnpack
   '';
 
-  version = "2.1.21";
+  version = "2.1.30";
 
   meta = {
     description = "DPS meter for AION2 that works for any region";

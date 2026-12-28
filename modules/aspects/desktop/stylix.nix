@@ -43,6 +43,8 @@
           };
 
           enable = true;
+          # nixpkgs-unstable / home-manager branched to 27.05 ahead of Stylix's release.nix (26.11)
+          enableReleaseChecks = false;
 
           fonts = {
             emoji = {
@@ -197,6 +199,8 @@
         stylix = lib.mkIf (inputs ? stylix) {
           autoEnable = false;
           enable = true;
+          # nixpkgs-unstable / home-manager branched to 27.05 ahead of Stylix's release.nix (26.11)
+          enableReleaseChecks = false;
 
           targets = {
             gtk.enable = lib.mkDefault true;

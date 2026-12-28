@@ -26,6 +26,12 @@
             include_line="!include $token_file"
 
             mkdir -p "$nix_conf_dir"
+            if [ -f "$nix_conf" ] && grep -Eq '^[[:space:]]*(extra-)?access-tokens[[:space:]]*=[[:space:]]*github\.com=[^[:space:]]+[[:space:]]*$' "$nix_conf"; then
+              tmp_conf="$(mktemp "$nix_conf_dir/nix.conf.XXXXXX")"
+              chmod 0600 "$tmp_conf"
+              grep -Ev '^[[:space:]]*(extra-)?access-tokens[[:space:]]*=[[:space:]]*github\.com=[^[:space:]]+[[:space:]]*$' "$nix_conf" > "$tmp_conf" || true
+              mv -f "$tmp_conf" "$nix_conf"
+            fi
             if [ ! -f "$nix_conf" ] || ! grep -qxF "$include_line" "$nix_conf"; then
               printf '%s\n' "$include_line" >> "$nix_conf"
             fi
@@ -48,6 +54,10 @@
         };
       in
       {
+        home.packages = [
+          syncNixAccessTokens
+        ];
+
         programs.gh = {
           enable = true;
 

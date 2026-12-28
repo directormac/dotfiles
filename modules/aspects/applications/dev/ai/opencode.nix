@@ -33,11 +33,24 @@
           }
         );
 
-        programs.opencode = lib.mkIf (llmPkgs ? opencode) {
-          enable = true;
-          package = llmPkgs.opencode;
-          web.enable = true;
-        };
+        programs.opencode = lib.mkIf (llmPkgs ? opencode) (
+          {
+            enable = true;
+            mutableSettings = true;
+            package = llmPkgs.opencode;
+            web.enable = true;
+          }
+          // lib.optionalAttrs hasStylix {
+            # Stylix still sets legacy OpenCode 1 `programs.opencode.tui`; clear it
+            # and point OpenCode 2's `cli.json` layer at Stylix's generated theme.
+            cli.theme = {
+              mode = if config.stylix.polarity == "either" then "system" else config.stylix.polarity;
+              name = "stylix";
+            };
+
+            tui = lib.mkForce { };
+          }
+        );
 
       }
       // lib.optionalAttrs hasStylix {

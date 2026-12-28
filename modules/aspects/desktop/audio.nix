@@ -6,6 +6,7 @@
       {
         environment.systemPackages = [
           pkgs.pavucontrol
+          pkgs.pipewire.jack
         ];
 
         services = {
@@ -50,7 +51,6 @@
               ];
             };
 
-            jack.enable = true;
             pulse.enable = true;
 
             wireplumber = {

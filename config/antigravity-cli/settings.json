@@ -1,5 +1,6 @@
 {
   "agentMode": "plan",
+  "allowNonWorkspaceAccess": true,
   "altScreenMode": "always",
   "enableTerminalSandbox": true,
   "notifications": true,
